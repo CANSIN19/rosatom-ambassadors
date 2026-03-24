@@ -14,7 +14,16 @@ export const GET: RequestHandler = async ({ params, setHeaders, request }) => {
 		const content = await getCMSContent(key);
 
 		if (!content || !content.image) {
-			throw error(404, 'Image not found');
+			// Return a 1x1 transparent PNG placeholder instead of 404
+			const transparentPng = Buffer.from(
+				'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+				'base64'
+			);
+			setHeaders({
+				'Content-Type': 'image/png',
+				'Cache-Control': 'no-cache'
+			});
+			return new Response(transparentPng);
 		}
 
 		const etag = `"${content.updated}"`;

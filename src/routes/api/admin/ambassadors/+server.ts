@@ -12,14 +12,14 @@ import { z } from 'zod';
 import DOMPurify from 'isomorphic-dompurify';
 
 const ambassadorSchema = z.object({
-	name_en: z.string().min(1),
-	name_ru: z.string().min(1),
+	name_en: z.string().min(1, 'Name (EN) is required'),
+	name_ru: z.string().min(1, 'Name (RU) is required'),
 	slug: z.string().optional(),
 	email: z.string().email().optional().or(z.literal('')),
-	country_en: z.string().min(1),
-	country_ru: z.string().min(1),
-	role_en: z.string().min(1),
-	role_ru: z.string().min(1),
+	country_en: z.string().min(1, 'Country (EN) is required'),
+	country_ru: z.string().min(1, 'Country (RU) is required'),
+	role_en: z.string().min(1, 'Role (EN) is required'),
+	role_ru: z.string().min(1, 'Role (RU) is required'),
 	about_en: z.string().optional().default(''),
 	about_ru: z.string().optional().default(''),
 	contributions_en: z.string().optional().default(''),

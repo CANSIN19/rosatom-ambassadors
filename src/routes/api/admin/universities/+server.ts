@@ -11,8 +11,8 @@ import { z } from 'zod';
 import DOMPurify from 'isomorphic-dompurify';
 
 const universitySchema = z.object({
-	name_en: z.string().min(1),
-	name_ru: z.string().min(1),
+	name_en: z.string().min(1, 'Name (EN) is required'),
+	name_ru: z.string().min(1, 'Name (RU) is required'),
 	city_en: z.string().optional().default(''),
 	city_ru: z.string().optional().default(''),
 	website: z.string().optional().default(''),

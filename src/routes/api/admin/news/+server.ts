@@ -7,14 +7,14 @@ import { z } from 'zod';
 import DOMPurify from 'isomorphic-dompurify';
 
 const newsSchema = z.object({
-	category_en: z.string().min(1),
-	category_ru: z.string().min(1),
-	date: z.string().min(1),
-	title_en: z.string().min(1),
-	title_ru: z.string().min(1),
+	category_en: z.string().min(1, 'Category (EN) is required'),
+	category_ru: z.string().min(1, 'Category (RU) is required'),
+	date: z.string().min(1, 'Date is required'),
+	title_en: z.string().min(1, 'Title (EN) is required'),
+	title_ru: z.string().min(1, 'Title (RU) is required'),
 	slug: z.string().optional(),
-	excerpt_en: z.string().min(1),
-	excerpt_ru: z.string().min(1)
+	excerpt_en: z.string().optional().default(''),
+	excerpt_ru: z.string().optional().default('')
 });
 
 export const GET: RequestHandler = async () => {

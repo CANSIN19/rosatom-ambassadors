@@ -7,17 +7,17 @@ import { z } from 'zod';
 import DOMPurify from 'isomorphic-dompurify';
 
 const eventSchema = z.object({
-	title_en: z.string().min(1),
-	title_ru: z.string().min(1),
+	title_en: z.string().min(1, 'Title (EN) is required'),
+	title_ru: z.string().min(1, 'Title (RU) is required'),
 	slug: z.string().optional(),
-	date_day: z.string().min(1),
-	date_month_en: z.string().min(1),
-	date_month_ru: z.string().min(1),
-	time: z.string().min(1),
-	location_en: z.string().min(1),
-	location_ru: z.string().min(1),
-	description_en: z.string().min(1),
-	description_ru: z.string().min(1),
+	date_day: z.string().min(1, 'Day is required'),
+	date_month_en: z.string().min(1, 'Month (EN) is required'),
+	date_month_ru: z.string().min(1, 'Month (RU) is required'),
+	time: z.string().min(1, 'Time is required'),
+	location_en: z.string().min(1, 'Location (EN) is required'),
+	location_ru: z.string().min(1, 'Location (RU) is required'),
+	description_en: z.string().optional().default(''),
+	description_ru: z.string().optional().default(''),
 	event_date: z.string().optional().default('')
 });
 

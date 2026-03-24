@@ -11,7 +11,6 @@
 		Menu,
 		X,
 		Globe,
-		ScrollText,
 		MessageSquare,
 		Image as ImageIcon,
 		User,
@@ -67,7 +66,6 @@
 		{ name: t.events, href: '/admin/events', icon: Calendar },
 		{ name: t.news, href: '/admin/news', icon: Newspaper },
 		{ name: t.countries, href: '/admin/countries', icon: Globe },
-		{ name: t.tickers, href: '/admin/tickers', icon: ScrollText },
 		{ name: 'Universities', href: '/admin/universities', icon: GraduationCap }
 	]);
 
