@@ -189,7 +189,7 @@
 		} catch (error: any) {
 			console.error('Submit error:', error);
 			formError = error.message || 'An unexpected error occurred';
-			toasts.add('Failed to save ambassador', 'error');
+			toasts.add(formError, 'error');
 		} finally {
 			submitting = false;
 		}

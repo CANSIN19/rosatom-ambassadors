@@ -42,21 +42,22 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		const formData = await request.formData();
 
 		// Parse and validate fields
+		// formData.get() returns null for missing fields; Zod expects string | undefined
 		const rawData = {
-			name_en: formData.get('name_en'),
-			name_ru: formData.get('name_ru'),
-			slug: formData.get('slug') || undefined,
-			email: formData.get('email') || '',
-			country_en: formData.get('country_en'),
-			country_ru: formData.get('country_ru'),
-			role_en: formData.get('role_en'),
-			role_ru: formData.get('role_ru'),
-			about_en: formData.get('about_en'),
-			about_ru: formData.get('about_ru'),
-			contributions_en: formData.get('contributions_en'),
-			contributions_ru: formData.get('contributions_ru'),
-			isAlumni: formData.get('isAlumni'),
-			awards_json: formData.get('awards_json') || '[]'
+			name_en: formData.get('name_en')?.toString() ?? '',
+			name_ru: formData.get('name_ru')?.toString() ?? '',
+			slug: formData.get('slug')?.toString() || undefined,
+			email: formData.get('email')?.toString() || '',
+			country_en: formData.get('country_en')?.toString() ?? '',
+			country_ru: formData.get('country_ru')?.toString() ?? '',
+			role_en: formData.get('role_en')?.toString() ?? '',
+			role_ru: formData.get('role_ru')?.toString() ?? '',
+			about_en: formData.get('about_en')?.toString() ?? '',
+			about_ru: formData.get('about_ru')?.toString() ?? '',
+			contributions_en: formData.get('contributions_en')?.toString() ?? '',
+			contributions_ru: formData.get('contributions_ru')?.toString() ?? '',
+			isAlumni: formData.get('isAlumni')?.toString() ?? 'false',
+			awards_json: formData.get('awards_json')?.toString() || '[]'
 		};
 
 		const validation = ambassadorSchema.safeParse(rawData);
@@ -84,10 +85,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			contributions_en: DOMPurify.sanitize(vData.contributions_en),
 			contributions_ru: DOMPurify.sanitize(vData.contributions_ru),
 			isAlumni: vData.isAlumni,
-			awards_json: vData.awards_json,
-			image: null as Buffer | null,
-			image_mime_type: null as string | null
-		};
+			awards_json: vData.awards_json
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		} as Record<string, any>;
 
 		// Handle Image
 		const imageFile = formData.get('image') as File | null;
@@ -127,21 +127,22 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
 		}
 
 		// Parse and validate fields
+		// formData.get() returns null for missing fields; Zod expects string | undefined
 		const rawData = {
-			name_en: formData.get('name_en'),
-			name_ru: formData.get('name_ru'),
-			slug: formData.get('slug') || undefined,
-			email: formData.get('email') || '',
-			country_en: formData.get('country_en'),
-			country_ru: formData.get('country_ru'),
-			role_en: formData.get('role_en'),
-			role_ru: formData.get('role_ru'),
-			about_en: formData.get('about_en'),
-			about_ru: formData.get('about_ru'),
-			contributions_en: formData.get('contributions_en'),
-			contributions_ru: formData.get('contributions_ru'),
-			isAlumni: formData.get('isAlumni'),
-			awards_json: formData.get('awards_json') || '[]'
+			name_en: formData.get('name_en')?.toString() ?? '',
+			name_ru: formData.get('name_ru')?.toString() ?? '',
+			slug: formData.get('slug')?.toString() || undefined,
+			email: formData.get('email')?.toString() || '',
+			country_en: formData.get('country_en')?.toString() ?? '',
+			country_ru: formData.get('country_ru')?.toString() ?? '',
+			role_en: formData.get('role_en')?.toString() ?? '',
+			role_ru: formData.get('role_ru')?.toString() ?? '',
+			about_en: formData.get('about_en')?.toString() ?? '',
+			about_ru: formData.get('about_ru')?.toString() ?? '',
+			contributions_en: formData.get('contributions_en')?.toString() ?? '',
+			contributions_ru: formData.get('contributions_ru')?.toString() ?? '',
+			isAlumni: formData.get('isAlumni')?.toString() ?? 'false',
+			awards_json: formData.get('awards_json')?.toString() || '[]'
 		};
 
 		const validation = ambassadorSchema.safeParse(rawData);
