@@ -19,10 +19,10 @@
 		<div class="card-body">
 			<h2 class="card-title">Admin Information</h2>
 			<div class="mt-4 space-y-2 text-sm">
-				<p><strong>Email:</strong> admin@rneambassadors.org</p>
-				<p><strong>Password:</strong> admin123 (demo only)</p>
 				<p class="text-base-content/50">
-					In production, use environment variables and a proper database for credentials.
+					Admin credentials are managed via environment variables (<code>ADMIN_EMAIL</code>,
+					<code>ADMIN_PASSWORD</code>). To change your password, visit the
+					<a href="/admin/profile" class="link link-primary">Profile</a> page.
 				</p>
 			</div>
 		</div>

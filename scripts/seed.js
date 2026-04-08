@@ -22,38 +22,6 @@ const db = drizzle(client, { schema });
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@example.com';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'adminpassword123';
 
-const STATS_DATA = [
-	{
-		key: 'members',
-		value: '150+',
-		label_en: 'Active Members',
-		label_ru: 'Активных Участников',
-		icon: 'Users'
-	},
-	{
-		key: 'countries',
-		value: '28+',
-		label_en: 'Countries',
-		label_ru: 'Стран',
-		icon: 'Globe'
-	},
-	{
-		key: 'events',
-		value: '45+',
-		label_en: 'Events Held',
-		label_ru: 'Проведенных Событий',
-		icon: 'Calendar'
-	},
-	{
-		key: 'universities',
-		value: '12',
-		label_en: 'Universities',
-		label_ru: 'Университетов',
-		icon: 'GraduationCap'
-	}
-];
-
-// Countries with capital city coordinates for map display
 // Load countries from the generated JSON file
 const COUNTRIES_DATA = JSON.parse(
 	fs.readFileSync(path.resolve(__dirname, '../src/lib/data/countries.json'), 'utf-8')
@@ -87,30 +55,6 @@ async function _seedAdmin() {
 		}
 	} catch (error) {
 		console.error('❌ Failed to seed admin:', error);
-	}
-}
-
-async function _seedStats() {
-	console.log('🌱 Seeding stats...');
-	try {
-		for (const stat of STATS_DATA) {
-			const existing = await db
-				.select()
-				.from(schema.stats)
-				.where(eq(schema.stats.key, stat.key))
-				.get();
-			if (existing) {
-				console.log(`Stat "${stat.key}" already exists. Skipping.`);
-			} else {
-				await db.insert(schema.stats).values({
-					id: crypto.randomUUID(),
-					...stat
-				});
-				console.log(`✅ Created stat: ${stat.key}`);
-			}
-		}
-	} catch (error) {
-		console.error('❌ Failed to seed stats:', error);
 	}
 }
 
@@ -295,52 +239,11 @@ async function _seedNews() {
 	}
 }
 
-const TICKER_DATA = [
-	{ text_en: 'Global Nuclear Education', text_ru: 'Глобальное Ядерное Образование', icon: 'Globe' },
-	{ text_en: 'Sustainable Energy', text_ru: 'Устойчивая Энергетика', icon: 'Zap' },
-	{
-		text_en: 'International Cooperation',
-		text_ru: 'Международное Сотрудничество',
-		icon: 'Handshake'
-	},
-	{ text_en: 'Rosatom', text_ru: 'Росатом', icon: 'Atom' },
-	{ text_en: 'MEPhI', text_ru: 'НИЯУ МИФИ', icon: 'GraduationCap' },
-	{ text_en: 'MPEI', text_ru: 'МЭИ', icon: 'Radiation' },
-	{ text_en: 'Tomsk Polytechnic', text_ru: 'Томский Политех', icon: 'BookOpen' }
-];
-
-async function _seedTickers() {
-	console.log('🌱 Seeding tickers...');
-	try {
-		for (const item of TICKER_DATA) {
-			const existing = await db
-				.select()
-				.from(schema.tickers)
-				.where(eq(schema.tickers.text_en, item.text_en))
-				.get();
-
-			if (existing) {
-				console.log(`Ticker "${item.text_en}" already exists. Skipping.`);
-			} else {
-				await db.insert(schema.tickers).values({
-					id: crypto.randomUUID(),
-					...item
-				});
-				console.log(`✅ Created ticker: ${item.text_en}`);
-			}
-		}
-	} catch (error) {
-		console.error('❌ Failed to seed tickers:', error);
-	}
-}
-
 async function main() {
 	await _seedAdmin();
-	// await _seedStats();
 	await _seedCountries();
 	// await _seedEvents();
 	// await _seedNews();
-	// await _seedTickers();
 	console.log('🎉 Seeding completed!');
 }
 
