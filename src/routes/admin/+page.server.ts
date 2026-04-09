@@ -30,9 +30,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		getMessages()
 	]);
 
-	const unreadMessagesString = messages.filter((m) => !m.is_read).length;
-	// Fix: messages.filter might return numbers if is_read is 0/1, ensure type safety if needed.
-	// Assuming is_read is boolean or 0/1.
+	const unreadMessagesCount = messages.filter((m) => !m.is_read).length;
 
 	// Helper to parse event dates for sorting
 	const monthMap: Record<string, number> = {
@@ -50,27 +48,17 @@ export const load: PageServerLoad = async ({ locals }) => {
 		December: 11
 	};
 
+	const now = new Date();
+	const currentSortValue = now.getMonth() * 100 + now.getDate();
+
 	const upcomingEvents = events
 		.map((e) => {
 			const month = monthMap[e.date_month_en] ?? 0;
-			// Extract first number from day string (e.g. "12-14" -> 12)
 			const day = parseInt(e.date_day.match(/\d+/)?.[0] || '1', 10);
-			// Assume current year as we don't have year in DB for events yet (legacy schema)
-
-			// If date is in the past, maybe it's next year? Or just show as is?
-			// For this simple dashboard, let's just sort by month/day index to show "upcoming" in calendar year.
 			return { ...e, sortValue: month * 100 + day };
 		})
-		.sort((a, b) => {
-			// Sort by calendar order (Jan -> Dec)
-			// Ideally we should filter out past events, but without year it's ambiguous.
-			// Let's just show next events relative to "now"?
-			// No, let's just sort simply for now:
-			return a.sortValue - b.sortValue; // Ascending Order Jan -> Dec
-		})
-		// If we want "upcoming" relative to today, we'd filter:
-		// .filter(e => e.sortValue >= (new Date().getMonth() * 100 + new Date().getDate()))
-		// But let's keep all for visibility.
+		.sort((a, b) => a.sortValue - b.sortValue)
+		.filter((e) => e.sortValue >= currentSortValue)
 		.slice(0, 5);
 
 	const stats = {
@@ -80,7 +68,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		news: news.length,
 		countries: new Set(ambassadors.map((a) => a.country_en)).size,
 		messages: messages.length,
-		unreadMessages: unreadMessagesString
+		unreadMessages: unreadMessagesCount
 	};
 
 	// Get 5 recent messages
