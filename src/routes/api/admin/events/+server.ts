@@ -4,7 +4,7 @@ import { getEvents, createEvent, updateEvent, deleteEvent } from '$lib/server/da
 import sharp from 'sharp';
 import slugify from 'slugify';
 import { z } from 'zod';
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitize } from '$lib/server/sanitize';
 
 const eventSchema = z.object({
 	title_en: z.string().min(1, 'Title (EN) is required'),
@@ -59,19 +59,19 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 		// Sanitize inputs
 		const data = {
-			title_en: DOMPurify.sanitize(vData.title_en),
-			title_ru: DOMPurify.sanitize(vData.title_ru),
+			title_en: sanitize(vData.title_en),
+			title_ru: sanitize(vData.title_ru),
 			slug: vData.slug
-				? DOMPurify.sanitize(vData.slug)
+				? sanitize(vData.slug)
 				: slugify(vData.title_en, { lower: true, strict: true }),
-			date_day: DOMPurify.sanitize(vData.date_day),
-			date_month_en: DOMPurify.sanitize(vData.date_month_en),
-			date_month_ru: DOMPurify.sanitize(vData.date_month_ru),
-			time: DOMPurify.sanitize(vData.time),
-			location_en: DOMPurify.sanitize(vData.location_en),
-			location_ru: DOMPurify.sanitize(vData.location_ru),
-			description_en: DOMPurify.sanitize(vData.description_en),
-			description_ru: DOMPurify.sanitize(vData.description_ru),
+			date_day: sanitize(vData.date_day),
+			date_month_en: sanitize(vData.date_month_en),
+			date_month_ru: sanitize(vData.date_month_ru),
+			time: sanitize(vData.time),
+			location_en: sanitize(vData.location_en),
+			location_ru: sanitize(vData.location_ru),
+			description_en: sanitize(vData.description_en),
+			description_ru: sanitize(vData.description_ru),
 			event_date: vData.event_date || null,
 			image: null as Buffer | null,
 			image_mime_type: null as string | null
@@ -140,21 +140,21 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
 		// Sanitize inputs
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		const data: any = {
-			title_en: DOMPurify.sanitize(vData.title_en),
-			title_ru: DOMPurify.sanitize(vData.title_ru),
-			date_day: DOMPurify.sanitize(vData.date_day),
-			date_month_en: DOMPurify.sanitize(vData.date_month_en),
-			date_month_ru: DOMPurify.sanitize(vData.date_month_ru),
-			time: DOMPurify.sanitize(vData.time),
-			location_en: DOMPurify.sanitize(vData.location_en),
-			location_ru: DOMPurify.sanitize(vData.location_ru),
-			description_en: DOMPurify.sanitize(vData.description_en),
-			description_ru: DOMPurify.sanitize(vData.description_ru),
+			title_en: sanitize(vData.title_en),
+			title_ru: sanitize(vData.title_ru),
+			date_day: sanitize(vData.date_day),
+			date_month_en: sanitize(vData.date_month_en),
+			date_month_ru: sanitize(vData.date_month_ru),
+			time: sanitize(vData.time),
+			location_en: sanitize(vData.location_en),
+			location_ru: sanitize(vData.location_ru),
+			description_en: sanitize(vData.description_en),
+			description_ru: sanitize(vData.description_ru),
 			event_date: vData.event_date || null
 		};
 
 		if (vData.slug) {
-			data.slug = DOMPurify.sanitize(vData.slug);
+			data.slug = sanitize(vData.slug);
 		}
 
 		// Handle Image

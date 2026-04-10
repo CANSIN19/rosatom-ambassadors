@@ -8,7 +8,7 @@ import {
 } from '$lib/server/data';
 import sharp from 'sharp';
 import { z } from 'zod';
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitize } from '$lib/server/sanitize';
 
 const universitySchema = z.object({
 	name_en: z.string().min(1, 'Name (EN) is required'),
@@ -58,12 +58,12 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		const data: any = {
-			name_en: DOMPurify.sanitize(vData.name_en),
-			name_ru: DOMPurify.sanitize(vData.name_ru),
-			city_en: DOMPurify.sanitize(vData.city_en),
-			city_ru: DOMPurify.sanitize(vData.city_ru),
-			website: DOMPurify.sanitize(vData.website),
-			founded: DOMPurify.sanitize(vData.founded),
+			name_en: sanitize(vData.name_en),
+			name_ru: sanitize(vData.name_ru),
+			city_en: sanitize(vData.city_en),
+			city_ru: sanitize(vData.city_ru),
+			website: sanitize(vData.website),
+			founded: sanitize(vData.founded),
 			student_count: vData.student_count || null,
 			intl_student_count: vData.intl_student_count || null,
 			budget_places: vData.budget_places || null,
@@ -129,12 +129,12 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
 
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		const data: any = {
-			name_en: DOMPurify.sanitize(vData.name_en),
-			name_ru: DOMPurify.sanitize(vData.name_ru),
-			city_en: DOMPurify.sanitize(vData.city_en),
-			city_ru: DOMPurify.sanitize(vData.city_ru),
-			website: DOMPurify.sanitize(vData.website),
-			founded: DOMPurify.sanitize(vData.founded),
+			name_en: sanitize(vData.name_en),
+			name_ru: sanitize(vData.name_ru),
+			city_en: sanitize(vData.city_en),
+			city_ru: sanitize(vData.city_ru),
+			website: sanitize(vData.website),
+			founded: sanitize(vData.founded),
 			student_count: vData.student_count || null,
 			intl_student_count: vData.intl_student_count || null,
 			budget_places: vData.budget_places || null,

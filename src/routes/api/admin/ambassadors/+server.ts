@@ -9,7 +9,7 @@ import {
 import sharp from 'sharp';
 import slugify from 'slugify';
 import { z } from 'zod';
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitize } from '$lib/server/sanitize';
 
 const ambassadorSchema = z.object({
 	name_en: z.string().min(1, 'Name (EN) is required'),
@@ -70,20 +70,20 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 		// Sanitize inputs
 		const data = {
-			name_en: DOMPurify.sanitize(vData.name_en),
-			name_ru: DOMPurify.sanitize(vData.name_ru),
+			name_en: sanitize(vData.name_en),
+			name_ru: sanitize(vData.name_ru),
 			slug: vData.slug
-				? DOMPurify.sanitize(vData.slug)
+				? sanitize(vData.slug)
 				: slugify(vData.name_en, { lower: true, strict: true }),
-			email: DOMPurify.sanitize(vData.email || ''),
-			country_en: DOMPurify.sanitize(vData.country_en),
-			country_ru: DOMPurify.sanitize(vData.country_ru),
-			role_en: DOMPurify.sanitize(vData.role_en),
-			role_ru: DOMPurify.sanitize(vData.role_ru),
-			about_en: DOMPurify.sanitize(vData.about_en),
-			about_ru: DOMPurify.sanitize(vData.about_ru),
-			contributions_en: DOMPurify.sanitize(vData.contributions_en),
-			contributions_ru: DOMPurify.sanitize(vData.contributions_ru),
+			email: sanitize(vData.email || ''),
+			country_en: sanitize(vData.country_en),
+			country_ru: sanitize(vData.country_ru),
+			role_en: sanitize(vData.role_en),
+			role_ru: sanitize(vData.role_ru),
+			about_en: sanitize(vData.about_en),
+			about_ru: sanitize(vData.about_ru),
+			contributions_en: sanitize(vData.contributions_en),
+			contributions_ru: sanitize(vData.contributions_ru),
 			isAlumni: vData.isAlumni,
 			awards_json: vData.awards_json
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -156,23 +156,23 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
 		// Sanitize inputs
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		const data: any = {
-			name_en: DOMPurify.sanitize(vData.name_en),
-			name_ru: DOMPurify.sanitize(vData.name_ru),
-			country_en: DOMPurify.sanitize(vData.country_en),
-			country_ru: DOMPurify.sanitize(vData.country_ru),
-			role_en: DOMPurify.sanitize(vData.role_en),
-			role_ru: DOMPurify.sanitize(vData.role_ru),
-			about_en: DOMPurify.sanitize(vData.about_en),
-			about_ru: DOMPurify.sanitize(vData.about_ru),
-			contributions_en: DOMPurify.sanitize(vData.contributions_en),
-			contributions_ru: DOMPurify.sanitize(vData.contributions_ru),
+			name_en: sanitize(vData.name_en),
+			name_ru: sanitize(vData.name_ru),
+			country_en: sanitize(vData.country_en),
+			country_ru: sanitize(vData.country_ru),
+			role_en: sanitize(vData.role_en),
+			role_ru: sanitize(vData.role_ru),
+			about_en: sanitize(vData.about_en),
+			about_ru: sanitize(vData.about_ru),
+			contributions_en: sanitize(vData.contributions_en),
+			contributions_ru: sanitize(vData.contributions_ru),
 			isAlumni: vData.isAlumni,
 			awards_json: vData.awards_json,
-			email: DOMPurify.sanitize(vData.email || '')
+			email: sanitize(vData.email || '')
 		};
 
 		if (vData.slug) {
-			data.slug = DOMPurify.sanitize(vData.slug);
+			data.slug = sanitize(vData.slug);
 		}
 
 		// Handle Image

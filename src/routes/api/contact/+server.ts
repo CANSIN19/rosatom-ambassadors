@@ -3,7 +3,7 @@ import type { RequestHandler } from './$types';
 import { env } from '$env/dynamic/private';
 import { createMessage } from '$lib/server/data';
 import { z } from 'zod';
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitize } from '$lib/server/sanitize';
 
 const contactSchema = z.object({
 	name: z.string().min(1).max(100),
@@ -21,9 +21,9 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 
 		// Sanitize inputs
-		const name = DOMPurify.sanitize(validation.data.name);
-		const contact = DOMPurify.sanitize(validation.data.contact);
-		const message = DOMPurify.sanitize(validation.data.message);
+		const name = sanitize(validation.data.name);
+		const contact = sanitize(validation.data.contact);
+		const message = sanitize(validation.data.message);
 
 		// 1. Save to database
 		await createMessage({
