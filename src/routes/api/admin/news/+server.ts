@@ -4,7 +4,7 @@ import { getNews, createNews, updateNews, deleteNews } from '$lib/server/data';
 import sharp from 'sharp';
 import slugify from 'slugify';
 import { z } from 'zod';
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitize } from '$lib/server/sanitize';
 
 const newsSchema = z.object({
 	category_en: z.string().min(1, 'Category (EN) is required'),
@@ -51,16 +51,16 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 		// Sanitize inputs
 		const data = {
-			category_en: DOMPurify.sanitize(vData.category_en),
-			category_ru: DOMPurify.sanitize(vData.category_ru),
-			date: DOMPurify.sanitize(vData.date),
-			title_en: DOMPurify.sanitize(vData.title_en),
-			title_ru: DOMPurify.sanitize(vData.title_ru),
+			category_en: sanitize(vData.category_en),
+			category_ru: sanitize(vData.category_ru),
+			date: sanitize(vData.date),
+			title_en: sanitize(vData.title_en),
+			title_ru: sanitize(vData.title_ru),
 			slug: vData.slug
-				? DOMPurify.sanitize(vData.slug)
+				? sanitize(vData.slug)
 				: slugify(vData.title_en, { lower: true, strict: true }),
-			excerpt_en: DOMPurify.sanitize(vData.excerpt_en),
-			excerpt_ru: DOMPurify.sanitize(vData.excerpt_ru),
+			excerpt_en: sanitize(vData.excerpt_en),
+			excerpt_ru: sanitize(vData.excerpt_ru),
 			image: null as Buffer | null,
 			image_mime_type: null as string | null
 		};
@@ -124,17 +124,17 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
 		// Sanitize inputs
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		const data: any = {
-			category_en: DOMPurify.sanitize(vData.category_en),
-			category_ru: DOMPurify.sanitize(vData.category_ru),
-			date: DOMPurify.sanitize(vData.date),
-			title_en: DOMPurify.sanitize(vData.title_en),
-			title_ru: DOMPurify.sanitize(vData.title_ru),
-			excerpt_en: DOMPurify.sanitize(vData.excerpt_en),
-			excerpt_ru: DOMPurify.sanitize(vData.excerpt_ru)
+			category_en: sanitize(vData.category_en),
+			category_ru: sanitize(vData.category_ru),
+			date: sanitize(vData.date),
+			title_en: sanitize(vData.title_en),
+			title_ru: sanitize(vData.title_ru),
+			excerpt_en: sanitize(vData.excerpt_en),
+			excerpt_ru: sanitize(vData.excerpt_ru)
 		};
 
 		if (vData.slug) {
-			data.slug = DOMPurify.sanitize(vData.slug);
+			data.slug = sanitize(vData.slug);
 		}
 
 		// Handle Image

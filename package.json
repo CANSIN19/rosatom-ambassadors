@@ -54,7 +54,6 @@
 		"daisyui": "^5.5.14",
 		"dotenv": "^17.2.3",
 		"drizzle-orm": "^0.45.1",
-		"isomorphic-dompurify": "^2.35.0",
 		"leaflet": "^1.9.4",
 		"lucia": "^3.2.2",
 		"oslo": "^1.2.1",
