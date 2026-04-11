@@ -4,9 +4,9 @@ declare global {
 	namespace App {
 		// interface Error {}
 		interface Locals {
-			user: import('lucia').User | null;
-			session: import('lucia').Session | null;
-			lang: 'en' | 'ru';
+			user: import('lucia').User | null
+			session: import('lucia').Session | null
+			lang: 'en' | 'ru'
 		}
 		// interface PageData {}
 		// interface PageState {}
@@ -14,4 +14,4 @@ declare global {
 	}
 }
 
-export {};
+export {}

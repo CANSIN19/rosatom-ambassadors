@@ -1,64 +1,64 @@
-import { getAmbassadors, getEvents, getNews } from '$lib/server/data';
+import { getAmbassadors, getEvents, getNews } from '$lib/server/data'
 
 export async function GET({ url }) {
-	const origin = url.origin;
+	const origin = url.origin
 
 	const [ambassadors, events, news] = await Promise.all([
 		getAmbassadors(true),
 		getEvents(),
-		getNews()
-	]);
+		getNews(),
+	])
 
-	const routes = ['', '/ambassadors', '/events', '/news', '/map'];
+	const routes = ['', '/ambassadors', '/events', '/news', '/map']
 
 	const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 	${routes
 		.map(
-			(route) => `
+			route => `
 	<url>
 		<loc>${origin}${route}</loc>
 		<changefreq>daily</changefreq>
 		<priority>${route === '' ? '1.0' : '0.8'}</priority>
-	</url>`
+	</url>`,
 		)
 		.join('')}
 	${ambassadors
 		.map(
-			(a) => `
+			a => `
 	<url>
 		<loc>${origin}/ambassadors/@${a.slug}</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.7</priority>
-	</url>`
+	</url>`,
 		)
 		.join('')}
 	${events
 		.map(
-			(e) => `
+			e => `
 	<url>
 		<loc>${origin}/events/@${e.slug}</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.6</priority>
-	</url>`
+	</url>`,
 		)
 		.join('')}
 	${news
 		.map(
-			(n) => `
+			n => `
 	<url>
 		<loc>${origin}/news/@${n.slug}</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.6</priority>
-	</url>`
+	</url>`,
 		)
 		.join('')}
-</urlset>`.trim();
+</urlset>`.trim()
 
 	return new Response(sitemap, {
 		headers: {
 			'Content-Type': 'application/xml',
-			'Cache-Control': 'max-age=0, s-maxage=3600'
-		}
-	});
+			'Cache-Control': 'max-age=0, s-maxage=3600',
+		},
+	})
 }

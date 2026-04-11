@@ -1,42 +1,42 @@
-import { json } from '@sveltejs/kit';
-import type { RequestHandler } from './$types';
-import { env } from '$env/dynamic/private';
-import { createMessage } from '$lib/server/data';
-import { z } from 'zod';
-import { sanitize } from '$lib/server/sanitize';
+import type { RequestHandler } from './$types'
+import { env } from '$env/dynamic/private'
+import { createMessage } from '$lib/server/data'
+import { sanitize } from '$lib/server/sanitize'
+import { json } from '@sveltejs/kit'
+import { z } from 'zod'
 
 const contactSchema = z.object({
 	name: z.string().min(1).max(100),
 	contact: z.string().min(1).max(200),
-	message: z.string().min(1).max(5000)
-});
+	message: z.string().min(1).max(5000),
+})
 
 export const POST: RequestHandler = async ({ request }) => {
 	try {
-		const body = await request.json();
-		const validation = contactSchema.safeParse(body);
+		const body = await request.json()
+		const validation = contactSchema.safeParse(body)
 
 		if (!validation.success) {
-			return json({ success: false, error: validation.error.issues[0].message }, { status: 400 });
+			return json({ success: false, error: validation.error.issues[0].message }, { status: 400 })
 		}
 
 		// Sanitize inputs
-		const name = sanitize(validation.data.name);
-		const contact = sanitize(validation.data.contact);
-		const message = sanitize(validation.data.message);
+		const name = sanitize(validation.data.name)
+		const contact = sanitize(validation.data.contact)
+		const message = sanitize(validation.data.message)
 
 		// 1. Save to database
 		await createMessage({
 			name,
 			contact,
-			message
-		});
+			message,
+		})
 
 		if (!env.THE_USER_CHAT_ID) {
 			return json(
 				{ success: false, error: 'Configuration Error: Chat ID not set.' },
-				{ status: 500 }
-			);
+				{ status: 500 },
+			)
 		}
 
 		const text = `
@@ -46,31 +46,32 @@ export const POST: RequestHandler = async ({ request }) => {
 📧 **Contact:** ${contact}
 📝 **Message:**
 ${message}
-        `;
+        `
 
-		const telegramUrl = `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`;
+		const telegramUrl = `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`
 
 		const response = await fetch(telegramUrl, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
 				chat_id: env.THE_USER_CHAT_ID,
-				text: text,
-				parse_mode: 'Markdown'
-			})
-		});
+				text,
+				parse_mode: 'Markdown',
+			}),
+		})
 
 		if (!response.ok) {
-			console.error('Telegram API Error:', await response.text());
+			console.error('Telegram API Error:', await response.text())
 			// Even if telegram fails, we saved to DB, so we can consider it partial success?
 			// But for now let's return error so user knows.
 			// Or maybe just warn.
-			return json({ success: false, error: 'Failed to send telegram message' }, { status: 502 });
+			return json({ success: false, error: 'Failed to send telegram message' }, { status: 502 })
 		}
 
-		return json({ success: true });
-	} catch (error) {
-		console.error('Server Error:', error);
-		return json({ success: false, error: 'Internal Server Error' }, { status: 500 });
+		return json({ success: true })
 	}
-};
+	catch (error) {
+		console.error('Server Error:', error)
+		return json({ success: false, error: 'Internal Server Error' }, { status: 500 })
+	}
+}

@@ -1,122 +1,110 @@
-# Rosatom Ambassadors
+# ⚛️ Rosatom Ambassadors Platform
 
-A modern, responsive landing page and admin management system for the Rosatom Ambassadors program, designed to facilitate international engagement and promote sustainable energy education.
+A high-performance, responsive landing page and administrative management system for the **Rosatom Ambassadors** program. Designed for international engagement, promote sustainable energy education, and manage a global network of ambassadors with full localization support.
 
-## 🚀 Key Features
+## 🌟 Key Features
 
-### Public Platform
+### 🌐 Public Platform
 
-- **Modern UI/UX**: Built with [SvelteKit](https://kit.svelte.dev/), [TailwindCSS](https://tailwindcss.com/), and [DaisyUI v5](https://daisyui.com/).
-- **🌍 Internationalization (i18n)**:
-  - Full support for **English** and **Russian**.
-  - Seamless language toggling with persistent preferences.
-- **✨ Interactive Elements**:
-  - **Infinite Ticker**: Smooth marquee for partners.
-  - **News Slider**: Responsive content showcase.
-  - **Global Presence**: Interactive visualization of ambassador locations.
+- **Refined UI/UX**: Built with **Svelte 5 (Runes)**, **Tailwind CSS v4**, and **DaisyUI v5** for a premium look and feel.
+- **🌍 Full Internationalization (i18n)**: Seamless English and Russian support with persistent language preferences.
+- **📈 Global Network Map**: Interactive Leaflet-based visualization showcasing ambassadors across the globe.
+- **🏆 Ambassador Honors**: Dedicated section for recognized ambassadors with a relational awards system.
+- **📱 Responsive by Design**: Flawless experience across mobile, tablet, and desktop.
 
-### Admin Panel (`/admin`)
+### 🛡️ Secure Admin Panel
 
-- **Secure Authentication**: Protected routes using **Lucia Auth**.
-- **Content Management**:
-  - **Ambassadors**: Create, edit, delete, and manage profiles.
-  - **Events**: Schedule and manage upcoming events.
-  - **News**: Publish news articles with categories and localized content.
-  - **Statistics**: Update key metrics displayed on the landing page.
-  - **Countries**: Manage the list of participating countries.
-- **Localization**: Admin interface itself is fully localized (EN/RU).
+- **Relational Data Management**: Advanced management for Ambassadors, Universities, Events, and News.
+- **Relational Awards System**: Multiple awards per ambassador with full CRUD capabilities.
+- **Real-time Statistics**: Instant updates for platform metrics.
+- **XSS Protection**: Secure HTML sanitization using `sanitize-html` for all user-generated content.
+- **Image Optimization**: Automated image processing and WebP conversion via `sharp`.
 
-### Infrastructure
+### 🏗️ Technical Excellence
 
-- **Serverless Ready**: Optimized for Vercel deployment.
-- **Database**: **Turso (LibSQL)** for edge-compatible SQLite.
-- **ORM**: **Drizzle ORM** for type-safe database interactions.
-- **Auth**: **Lucia Auth** for secure session management.
+- **Database**: **Turso (LibSQL)** for ultra-fast, edge-compatible database operations.
+- **ORM**: **Drizzle ORM** with 100% type safety and relational mappings.
+- **Auth**: Secure session management via **Lucia Auth**.
+- **Code Quality**: Strict ESLint rules via **@antfu/eslint-config** and zero-error `svelte-check` status.
 
 ## 🛠 Tech Stack
 
-- **Framework**: SvelteKit
-- **Language**: TypeScript
-- **Styling**: TailwindCSS, DaisyUI v5
-- **Backend**: Serverless Functions (Vercel)
-- **Database**: Turso (LibSQL) / Drizzle ORM
-- **Authentication**: Lucia Auth
-- **Quality Control**: ESLint, Prettier, Husky, Lint-Staged
+- **Core**: [SvelteKit 2](https://kit.svelte.dev/)
+- **State Management**: Svelte 5 Runes
+- **Styling**: Tailwind CSS v4, DaisyUI v5
+- **Database**: Turso (LibSQL)
+- **ORM**: Drizzle ORM
+- **Sanitization**: sanitize-html
+- **Authentication**: Lucia Auth (Proprietary protection)
+- **Quality Control**: Automated via **Husky** & **lint-staged**
+- **Linting**: High-standard rules via **@antfu/eslint-config**
+- **Utilities**: Zod (Validation), Sharp (Image Optimization), Lucide Svelte (Icons)
 
-## ⚙️ Setup & Installation
+## ⚙️ Development
 
-### Prerequisites
+### Setup
 
-- Node.js 20+
-- Turso Database (Remote) or just local file support
+1. **Install Dependencies**:
 
-### Local Development
+   ```bash
+   npm install
+   ```
 
-1.  **Clone the repository**:
+2. **Environment Configuration**:
+   Create a `.env` file based on `.env.example`:
 
-    ```bash
-    git clone https://github.com/your-username/rosatom-ambassadors.git
-    cd rosatom-ambassadors
-    ```
+   ```env
+   TURSO_CONNECTION_URL=file:local.db
+   TURSO_AUTH_TOKEN=your_token
+   ADMIN_EMAIL=admin@example.com
+   ADMIN_PASSWORD=secure_password
+   ```
 
-2.  **Install dependencies**:
+3. **Initialize Database**:
 
-    ```bash
-    npm install
-    ```
+   ```bash
+   npm run db:migrate
+   npm run db:seed
+   ```
 
-3.  **Configuration**:
-    Create a `.env` file in the root directory (see `.env.example` for reference):
+### Command Reference
 
-    ```env
-    # Telegram Bot (for contact form)
-    TELEGRAM_BOT_TOKEN=your_token
-    THE_USER_CHAT_ID=your_chat_id
+| Command               | Description                                           |
+| :-------------------- | :---------------------------------------------------- |
+| `npm run dev`         | Starts development server with auto-migrate/seed      |
+| `npm run build`       | Builds the production bundle                          |
+| `npm run preview`     | Previews the production build locally                 |
+| `npm run check`       | Runs full TypeScript and Svelte diagnostics           |
+| `npm run lint`        | Runs ESLint checks                                    |
+| `npm run format`      | Automatically fixes linting and style issues          |
+| `npm run db:generate` | Generates new migrations from schema changes          |
+| `npm run db:migrate`  | Applies pending migrations to the database            |
+| `npm run db:seed`     | Seeds the database with initial data                  |
+| `npm run db:studio`   | Opens Drizzle Studio for visual management            |
+| `npm run deps:check`  | Runs security audits and checks for outdated packages |
+| `npm run deps:update` | Updates dependencies and fixes security issues        |
 
-    # Database (Local Development)
-    TURSO_CONNECTION_URL=file:local.db
-    TURSO_AUTH_TOKEN=unused
+## 📦 Project Structure
 
-    # Admin Setup (for auto-seeding)
-    ADMIN_EMAIL=admin@example.com
-    ADMIN_PASSWORD=secure_password
-    ```
+```text
+/
+├── src/
+│   ├── lib/
+│   │   ├── assets/       # Vite-managed images, logos, and placeholders
+│   │   ├── components/   # Reusable Svelte components
+│   │   ├── server/       # Server-side logic
+│   │   │   ├── db/       # Schema, seed, and migrations data
+│   │   │   ├── auth.ts   # Lucia authentication setup
+│   │   │   └── data.ts   # Database service layer (CRUD)
+│   │   ├── services/     # i18n translations and language logic
+│   │   └── stores/       # Svelte stores for global state
+│   └── routes/           # Pages and API endpoints
+├── static/               # Favicon and public static files
+└── migrations/           # Drizzle database migration files
+```
 
-4.  **Start Development Server**:
-    ```bash
-    npm run dev
-    ```
-    _Note: This command automatically runs migrations and seeds the database (Admin + Stats) before starting the server._
+## 📄 License
 
-## 🛡️ Admin Access
+Copyright © 2026 **Erkut Tekoğlu** — All rights reserved.
 
-To access the admin panel, navigate to `/admin/login`.
-
-Default credentials (if unchanged in your `.env`):
-
-- **Email**: `admin@example.com`
-- **Password**: `secure_password`
-
-## 📦 Database Management
-
-We use **Drizzle Kit** for database management.
-
-- `npm run db:push`: Push schema changes to the database.
-- `npm run db:studio`: Open Drizzle Studio to manage data visually.
-- `npm run db:generate`: Generate migrations based on schema changes.
-- `npm run db:migrate`: Apply migrations.
-- `npm run db:seed`: Manually run the seed script (usually not needed, runs on dev start).
-
-## 🚀 Deployment (Vercel)
-
-The project is configured for seamless Vercel deployment.
-
-1.  Push your code to GitHub.
-2.  Import the project in Vercel.
-3.  Set your Environment Variables in Vercel (Production Turso URL/Token).
-4.  **Important**: Vercel's default Build Command will execute `npm run build`, which is configured to:
-    1.  Run Migrations (`db:migrate`)
-    2.  Seed Data (`db:seed`)
-    3.  Build App (`vite build`)
-
-This ensures your production database is always up-to-date with every deploy.
+This project is proprietary software. Unauthorized copying, distribution, or use is strictly prohibited. See the [LICENSE](LICENSE) file for details.

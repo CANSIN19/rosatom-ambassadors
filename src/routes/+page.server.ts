@@ -1,14 +1,14 @@
-import type { PageServerLoad } from './$types';
+import type { PageServerLoad } from './$types'
 import {
-	getEvents,
-	getNews,
-	getCountries,
-	getRandomAmbassadorsWithImages,
 	getAmbassadorCount,
+	getCountries,
+	getEventCount,
+	getEvents,
 	getLatestNewsInfo,
+	getNews,
+	getRandomAmbassadorsWithImages,
 	getUniversityCount,
-	getEventCount
-} from '$lib/server/data';
+} from '$lib/server/data'
 
 export const load: PageServerLoad = async () => {
 	// Await only absolute essentials for first paint
@@ -18,15 +18,15 @@ export const load: PageServerLoad = async () => {
 		totalAmbassadors,
 		totalUniversities,
 		totalEvents,
-		latestNewsInfo
+		latestNewsInfo,
 	] = await Promise.all([
 		getCountries(true),
 		getRandomAmbassadorsWithImages(4),
 		getAmbassadorCount(),
 		getUniversityCount(),
 		getEventCount(),
-		getLatestNewsInfo()
-	]);
+		getLatestNewsInfo(),
+	])
 
 	return {
 		countries: countriesData,
@@ -41,7 +41,7 @@ export const load: PageServerLoad = async () => {
 		// Stream non-critical data
 		streamed: {
 			events: getEvents(),
-			news: getNews()
-		}
-	};
-};
+			news: getNews(),
+		},
+	}
+}

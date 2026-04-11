@@ -1,14 +1,15 @@
-import { json } from '@sveltejs/kit';
-import type { RequestHandler } from './$types';
+import type { NewUniversity, University } from '$lib/server/db/schema'
+import type { RequestHandler } from './$types'
 import {
-	getUniversities,
 	createUniversity,
+	deleteUniversity,
+	getUniversities,
 	updateUniversity,
-	deleteUniversity
-} from '$lib/server/data';
-import sharp from 'sharp';
-import { z } from 'zod';
-import { sanitize } from '$lib/server/sanitize';
+} from '$lib/server/data'
+import { sanitize } from '$lib/server/sanitize'
+import { json } from '@sveltejs/kit'
+import sharp from 'sharp'
+import { z } from 'zod'
 
 const universitySchema = z.object({
 	name_en: z.string().min(1, 'Name (EN) is required'),
@@ -20,21 +21,21 @@ const universitySchema = z.object({
 	student_count: z.coerce.number().optional(),
 	intl_student_count: z.coerce.number().optional(),
 	budget_places: z.coerce.number().optional(),
-	program_count: z.coerce.number().optional()
-});
+	program_count: z.coerce.number().optional(),
+})
 
 export const GET: RequestHandler = async () => {
-	const universities = await getUniversities();
-	return json(universities);
-};
+	const universities = await getUniversities()
+	return json(universities)
+}
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	if (!locals.user) {
-		return json({ error: 'Unauthorized' }, { status: 401 });
+		return json({ error: 'Unauthorized' }, { status: 401 })
 	}
 
 	try {
-		const formData = await request.formData();
+		const formData = await request.formData()
 
 		const rawData = {
 			name_en: formData.get('name_en'),
@@ -46,18 +47,17 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			student_count: formData.get('student_count') || undefined,
 			intl_student_count: formData.get('intl_student_count') || undefined,
 			budget_places: formData.get('budget_places') || undefined,
-			program_count: formData.get('program_count') || undefined
-		};
-
-		const validation = universitySchema.safeParse(rawData);
-		if (!validation.success) {
-			return json({ error: validation.error.issues[0].message }, { status: 400 });
+			program_count: formData.get('program_count') || undefined,
 		}
 
-		const vData = validation.data;
+		const validation = universitySchema.safeParse(rawData)
+		if (!validation.success) {
+			return json({ error: validation.error.issues[0].message }, { status: 400 })
+		}
 
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		const data: any = {
+		const vData = validation.data
+
+		const data: NewUniversity = {
 			name_en: sanitize(vData.name_en),
 			name_ru: sanitize(vData.name_ru),
 			city_en: sanitize(vData.city_en),
@@ -68,43 +68,42 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			intl_student_count: vData.intl_student_count || null,
 			budget_places: vData.budget_places || null,
 			program_count: vData.program_count || null,
-			image: null as Buffer | null,
-			image_mime_type: null as string | null
-		};
+		}
 
-		const imageFile = formData.get('image') as File | null;
+		const imageFile = formData.get('image') as File | null
 		if (imageFile && imageFile.size > 0) {
-			const buffer = Buffer.from(await imageFile.arrayBuffer());
+			const buffer = Buffer.from(await imageFile.arrayBuffer())
 			data.image = await sharp(buffer)
 				.resize(800, 600, { fit: 'inside', withoutEnlargement: true })
 				.webp({ quality: 80 })
-				.toBuffer();
-			data.image_mime_type = 'image/webp';
+				.toBuffer()
+			data.image_mime_type = 'image/webp'
 		}
 
-		const university = await createUniversity(data);
-		if (!university) {
-			return json({ error: 'Failed to create university' }, { status: 500 });
+		const result = await createUniversity(data as University)
+		if (!result) {
+			return json({ error: 'Failed to create university' }, { status: 500 })
 		}
-		return json({ id: university.id, success: true }, { status: 201 });
-	} catch (error) {
-		console.error('API POST Error:', error);
-		const message = error instanceof Error ? error.message : 'Server error';
-		return json({ error: message }, { status: 500 });
+		return json({ id: result.id, success: true }, { status: 201 })
 	}
-};
+	catch (error) {
+		console.error('API POST Error:', error)
+		const message = error instanceof Error ? error.message : 'Server error'
+		return json({ error: message }, { status: 500 })
+	}
+}
 
 export const PUT: RequestHandler = async ({ request, locals }) => {
 	if (!locals.user) {
-		return json({ error: 'Unauthorized' }, { status: 401 });
+		return json({ error: 'Unauthorized' }, { status: 401 })
 	}
 
 	try {
-		const formData = await request.formData();
-		const id = formData.get('id') as string;
+		const formData = await request.formData()
+		const id = formData.get('id') as string
 
 		if (!id) {
-			return json({ error: 'Missing ID' }, { status: 400 });
+			return json({ error: 'Missing ID' }, { status: 400 })
 		}
 
 		const rawData = {
@@ -117,18 +116,17 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
 			student_count: formData.get('student_count') || undefined,
 			intl_student_count: formData.get('intl_student_count') || undefined,
 			budget_places: formData.get('budget_places') || undefined,
-			program_count: formData.get('program_count') || undefined
-		};
-
-		const validation = universitySchema.safeParse(rawData);
-		if (!validation.success) {
-			return json({ error: validation.error.issues[0].message }, { status: 400 });
+			program_count: formData.get('program_count') || undefined,
 		}
 
-		const vData = validation.data;
+		const validation = universitySchema.safeParse(rawData)
+		if (!validation.success) {
+			return json({ error: validation.error.issues[0].message }, { status: 400 })
+		}
 
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		const data: any = {
+		const vData = validation.data
+
+		const data: Partial<NewUniversity> = {
 			name_en: sanitize(vData.name_en),
 			name_ru: sanitize(vData.name_ru),
 			city_en: sanitize(vData.city_en),
@@ -138,40 +136,41 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
 			student_count: vData.student_count || null,
 			intl_student_count: vData.intl_student_count || null,
 			budget_places: vData.budget_places || null,
-			program_count: vData.program_count || null
-		};
+			program_count: vData.program_count || null,
+		}
 
-		const imageFile = formData.get('image') as File | null;
+		const imageFile = formData.get('image') as File | null
 		if (imageFile && imageFile.size > 0) {
-			const buffer = Buffer.from(await imageFile.arrayBuffer());
+			const buffer = Buffer.from(await imageFile.arrayBuffer())
 			data.image = await sharp(buffer)
 				.resize(800, 600, { fit: 'inside', withoutEnlargement: true })
 				.webp({ quality: 80 })
-				.toBuffer();
-			data.image_mime_type = 'image/webp';
+				.toBuffer()
+			data.image_mime_type = 'image/webp'
 		}
 
-		const university = await updateUniversity(id, data);
-		if (!university) {
-			return json({ error: 'University not found' }, { status: 404 });
+		const result = await updateUniversity(id, data)
+		if (!result) {
+			return json({ error: 'University not found' }, { status: 404 })
 		}
-		return json({ id: university.id, success: true });
-	} catch (error) {
-		console.error('API PUT Error:', error);
-		const message = error instanceof Error ? error.message : 'Server error';
-		return json({ error: message }, { status: 500 });
+		return json({ id: result.id, success: true })
 	}
-};
+	catch (error) {
+		console.error('API PUT Error:', error)
+		const message = error instanceof Error ? error.message : 'Server error'
+		return json({ error: message }, { status: 500 })
+	}
+}
 
 export const DELETE: RequestHandler = async ({ request, locals }) => {
 	if (!locals.user) {
-		return json({ error: 'Unauthorized' }, { status: 401 });
+		return json({ error: 'Unauthorized' }, { status: 401 })
 	}
 
-	const { id } = await request.json();
-	const success = await deleteUniversity(id);
+	const { id } = (await request.json()) as { id: string }
+	const success = await deleteUniversity(id)
 	if (!success) {
-		return json({ error: 'Not found' }, { status: 404 });
+		return json({ error: 'Not found' }, { status: 404 })
 	}
-	return json({ success: true });
-};
+	return json({ success: true })
+}
