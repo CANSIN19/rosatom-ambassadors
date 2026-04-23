@@ -33,7 +33,7 @@ export const GET: RequestHandler = async ({ params, setHeaders, request }) => {
 
 		setHeaders({
 			'Content-Type': content.image_mime_type || 'image/webp',
-			'Cache-Control': 'public, max-age=3600, must-revalidate',
+			'Cache-Control': 'no-cache',
 			ETag: etag
 		});
 
