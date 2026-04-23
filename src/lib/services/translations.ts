@@ -9,7 +9,7 @@ export const translations = {
 			honors: 'Honors',
 			universities: 'Universities',
 			contact: 'Contact',
-			join: 'Join Us'
+			join: 'Join Us',
 		},
 		hero: {
 			new: 'NEW',
@@ -23,7 +23,7 @@ export const translations = {
 			countries: 'Countries',
 			ambassadorsCount: 'Ambassadors from {n} countries',
 			cardTag: 'United by Science',
-			imageTag: 'Empowering the next generation'
+			imageTag: 'Empowering the next generation',
 		},
 		ticker: {
 			globalEducation: 'Global Nuclear Education',
@@ -32,13 +32,13 @@ export const translations = {
 			rosatom: 'Rosatom',
 			mephi: 'MEPhI',
 			mpei: 'MPEI',
-			tomsk: 'Tomsk Polytechnic'
+			tomsk: 'Tomsk Polytechnic',
 		},
 		stats: {
 			members: 'Active Members',
 			countries: 'Countries',
 			events: 'Events Held',
-			universities: 'Universities'
+			universities: 'Universities',
 		},
 		about: {
 			title: 'About the Program',
@@ -52,19 +52,19 @@ export const translations = {
 			community: 'Global Community',
 			community_desc:
 				'Connect with like-minded individuals from over {n} countries and build a professional network.',
-			joinButton: 'Join the Community'
+			joinButton: 'Join the Community',
 		},
 		events: {
 			title: 'Events',
 			description:
-				'Join our ambassadors at events around the world. From workshops to conferences, find out where we will be next.'
+				'Join our ambassadors at events around the world. From workshops to conferences, find out where we will be next.',
 		},
 		eventsPage: {
 			upcoming: 'Upcoming Events',
 			past: 'Past Events',
 			noUpcoming: 'No upcoming events scheduled.',
 			noPast: 'No past events found.',
-			viewDetails: 'View Details'
+			viewDetails: 'View Details',
 		},
 		impact: {
 			title: 'Global Presence',
@@ -75,18 +75,18 @@ export const translations = {
 			card2_title: 'Cultural Exchange',
 			card2_desc: 'Bridging cultures through educational and social events.',
 			card3_title: 'Career Growth',
-			card3_desc: 'Connecting talent with opportunities in the global nuclear sector.'
+			card3_desc: 'Connecting talent with opportunities in the global nuclear sector.',
 		},
 		news: {
 			title: 'Latest News',
-			readMore: 'Read more'
+			readMore: 'Read more',
 		},
 		cta: {
 			title: 'Ready to make an impact?',
 			description:
 				'Join the RNEA program today and become part of a global movement towards a sustainable future.',
 			apply: 'Apply Now',
-			contact: 'Contact Us'
+			contact: 'Contact Us',
 		},
 		contact: {
 			title: 'Contact Us',
@@ -96,7 +96,7 @@ export const translations = {
 			message: 'Your Message',
 			send: 'Send Message',
 			success: 'Message sent successfully!',
-			error: 'Failed to send message. Please try again.'
+			error: 'Failed to send message. Please try again.',
 		},
 		ambassadorsPage: {
 			title: 'Our Ambassadors',
@@ -104,7 +104,7 @@ export const translations = {
 				'Meet the talented students representing Russian nuclear education across the globe. They are the bridge between cultures and knowledge.',
 			viewProfile: 'View Profile',
 			searchPlaceholder: 'Search by name, country or role...',
-			noResults: 'No ambassadors found matching your search.'
+			noResults: 'No ambassadors found matching your search.',
 		},
 		alumniPage: {
 			title: 'Alumni Ambassadors',
@@ -112,14 +112,14 @@ export const translations = {
 				'Meet our graduated ambassadors who have completed the program and continue to inspire the next generation.',
 			viewProfile: 'View Profile',
 			searchPlaceholder: 'Search alumni by name, country or role...',
-			noResults: 'No alumni found matching your search.'
+			noResults: 'No alumni found matching your search.',
 		},
 		honorsPage: {
 			title: 'Honors & Awards',
 			description:
 				'Celebrating the outstanding achievements and awards of our distinguished ambassadors.',
 			awards: 'Awards',
-			noAwards: 'No awarded ambassadors yet.'
+			noAwards: 'No awarded ambassadors yet.',
 		},
 		universitiesPage: {
 			title: 'Partner Universities',
@@ -131,14 +131,14 @@ export const translations = {
 			budgetPlaces: 'Budget Places',
 			programs: 'Programs',
 			visitWebsite: 'Visit Website',
-			noUniversities: 'No universities found.'
+			noUniversities: 'No universities found.',
 		},
 		footer: {
 			desc: 'Promoting Russian nuclear education globally and building a sustainable future through international cooperation.',
 			headers: {
 				project: 'Project',
 				resources: 'Resources',
-				connect: 'Connect'
+				connect: 'Connect',
 			},
 			links: {
 				about: 'About Us',
@@ -148,14 +148,14 @@ export const translations = {
 				news: 'News',
 				events: 'Events',
 				faq: 'FAQ',
-				contact: 'Contact Support'
+				contact: 'Contact Support',
 			},
 			copyright: 'RNEA. All rights reserved.',
-			developedBy: 'Developed by Erkut & Cansın with ♥️ in Moscow.'
+			developedBy: 'Developed by Erkut & Cansın with ♥️ in Moscow.',
 		},
 		admin: {
 			dashboard: 'Dashboard',
-			welcome: "Welcome back! Here's an overview of your site.",
+			welcome: 'Welcome back! Here\'s an overview of your site.',
 			ambassadors: 'Ambassadors',
 			events: 'Events',
 			news: 'News',
@@ -186,14 +186,14 @@ export const translations = {
 				upcoming: 'Upcoming',
 				published: 'Published',
 				represented: 'Represented',
-				unread: 'Unread'
+				unread: 'Unread',
 			},
 			empty: {
 				noMessages: 'No recent messages',
 				noNews: 'No recent news',
 				noEvents: 'No upcoming events',
-				noData: 'No data available'
-			}
+				noData: 'No data available',
+			},
 		},
 		map: {
 			title: 'Ambassador World Map',
@@ -205,7 +205,7 @@ export const translations = {
 			viewAll: 'View All Ambassadors →',
 			ambassador: 'Ambassador',
 			ambassadors: 'Ambassadors',
-			countries: 'Countries'
+			countries: 'Countries',
 		},
 		ambassadorProfile: {
 			active: 'Active',
@@ -225,8 +225,8 @@ export const translations = {
 			backToNetwork: 'Back to Network',
 			shareTitle: 'Ambassador Profile',
 			shareText: 'Check out this ambassador profile on RNE',
-			awardsTitle: 'Honors & Awards'
-		}
+			awardsTitle: 'Honors & Awards',
+		},
 	},
 	ru: {
 		nav: {
@@ -238,7 +238,7 @@ export const translations = {
 			honors: 'Награды',
 			universities: 'Университеты',
 			contact: 'Контакты',
-			join: 'Присоединиться'
+			join: 'Присоединиться',
 		},
 		hero: {
 			new: 'НОВОЕ',
@@ -252,7 +252,7 @@ export const translations = {
 			countries: 'Стран',
 			ambassadorsCount: 'Амбассадоры из {n} стран',
 			cardTag: 'Объединенные Наукой',
-			imageTag: 'Вдохновляя следующее поколение'
+			imageTag: 'Вдохновляя следующее поколение',
 		},
 		ticker: {
 			globalEducation: 'Глобальное Ядерное Образование',
@@ -261,13 +261,13 @@ export const translations = {
 			rosatom: 'Росатом',
 			mephi: 'НИЯУ МИФИ',
 			mpei: 'МЭИ',
-			tomsk: 'Томский Политех'
+			tomsk: 'Томский Политех',
 		},
 		stats: {
 			members: 'Активных Участников',
 			countries: 'Стран',
 			events: 'Проведенных Событий',
-			universities: 'Университетов'
+			universities: 'Университетов',
 		},
 		about: {
 			title: 'О Программе',
@@ -281,19 +281,19 @@ export const translations = {
 			community: 'Глобальное Сообщество',
 			community_desc:
 				'Общайтесь с единомышленниками из более чем {n} стран и создавайте профессиональную сеть.',
-			joinButton: 'Присоединиться к Сообществу'
+			joinButton: 'Присоединиться к Сообществу',
 		},
 		events: {
 			title: 'Предстоящие События',
 			description:
-				'Присоединяйтесь к нашим амбассадорам на мероприятиях по всему миру. От семинаров до конференций — узнайте, где мы будем завтра.'
+				'Присоединяйтесь к нашим амбассадорам на мероприятиях по всему миру. От семинаров до конференций — узнайте, где мы будем завтра.',
 		},
 		eventsPage: {
 			upcoming: 'Предстоящие События',
 			past: 'Прошедшие События',
 			noUpcoming: 'Предстоящих событий пока нет.',
 			noPast: 'Прошедших событий не найдено.',
-			viewDetails: 'Подробнее'
+			viewDetails: 'Подробнее',
 		},
 		impact: {
 			title: 'Глобальное Присутствие',
@@ -304,18 +304,18 @@ export const translations = {
 			card2_title: 'Культурный Обмен',
 			card2_desc: 'Сближение культур через образовательные и социальные мероприятия.',
 			card3_title: 'Карьерный Рост',
-			card3_desc: 'Связь талантов с возможностями в глобальном ядерном секторе.'
+			card3_desc: 'Связь талантов с возможностями в глобальном ядерном секторе.',
 		},
 		news: {
 			title: 'Новости',
-			readMore: 'Читать далее'
+			readMore: 'Читать далее',
 		},
 		cta: {
 			title: 'Готовы внести свой вклад?',
 			description:
 				'Присоединяйтесь к программе RNEA сегодня и станьте частью глобального движения к устойчивому будущему.',
 			apply: 'Подать Заявку',
-			contact: 'Связаться с Нами'
+			contact: 'Связаться с Нами',
 		},
 		contact: {
 			title: 'Свяжитесь с нами',
@@ -325,7 +325,7 @@ export const translations = {
 			message: 'Ваше сообщение',
 			send: 'Отправить',
 			success: 'Сообщение успешно отправлено!',
-			error: 'Не удалось отправить сообщение. Пожалуйста, попробуйте снова.'
+			error: 'Не удалось отправить сообщение. Пожалуйста, попробуйте снова.',
 		},
 		ambassadorsPage: {
 			title: 'Наши Амбассадоры',
@@ -333,7 +333,7 @@ export const translations = {
 				'Познакомьтесь с талантливыми студентами, представляющими российское ядерное образование по всему миру. Они — мост между культурами и знаниями.',
 			viewProfile: 'Посмотреть Профиль',
 			searchPlaceholder: 'Поиск по имени, стране или роли...',
-			noResults: 'Амбассадоры по вашему запросу не найдены.'
+			noResults: 'Амбассадоры по вашему запросу не найдены.',
 		},
 		alumniPage: {
 			title: 'Выпускники-Амбассадоры',
@@ -341,13 +341,13 @@ export const translations = {
 				'Познакомьтесь с нашими выпускниками-амбассадорами, завершившими программу и продолжающими вдохновлять новое поколение.',
 			viewProfile: 'Посмотреть Профиль',
 			searchPlaceholder: 'Поиск выпускников по имени, стране или роли...',
-			noResults: 'Выпускники по вашему запросу не найдены.'
+			noResults: 'Выпускники по вашему запросу не найдены.',
 		},
 		honorsPage: {
 			title: 'Награды и Достижения',
 			description: 'Чествуем выдающиеся достижения и награды наших амбассадоров.',
 			awards: 'Награды',
-			noAwards: 'Пока нет награждённых амбассадоров.'
+			noAwards: 'Пока нет награждённых амбассадоров.',
 		},
 		universitiesPage: {
 			title: 'Университеты-Партнёры',
@@ -359,14 +359,14 @@ export const translations = {
 			budgetPlaces: 'Бюджетных мест',
 			programs: 'Программ',
 			visitWebsite: 'Посетить сайт',
-			noUniversities: 'Университеты не найдены.'
+			noUniversities: 'Университеты не найдены.',
 		},
 		footer: {
 			desc: 'Продвижение российского ядерного образования во всем мире и построение устойчивого будущего через международное сотрудничество.',
 			headers: {
 				project: 'Проект',
 				resources: 'Ресурсы',
-				connect: 'Связь'
+				connect: 'Связь',
 			},
 			links: {
 				about: 'О Нас',
@@ -376,10 +376,10 @@ export const translations = {
 				news: 'Новости',
 				events: 'События',
 				faq: 'FAQ',
-				contact: 'Поддержка'
+				contact: 'Поддержка',
 			},
 			copyright: 'RNEA. Все права защищены.',
-			developedBy: 'Разработано Эркутом и Джансыном с ♥️ в Москве.'
+			developedBy: 'Разработано Эркутом и Джансыном с ♥️ в Москве.',
 		},
 		admin: {
 			dashboard: 'Панель управления',
@@ -414,14 +414,14 @@ export const translations = {
 				upcoming: 'Предстоящих',
 				published: 'Опубликовано',
 				represented: 'Представлено',
-				unread: 'Непрочитанных'
+				unread: 'Непрочитанных',
 			},
 			empty: {
 				noMessages: 'Нет новых сообщений',
 				noNews: 'Нет новых новостей',
 				noEvents: 'Нет предстоящих событий',
-				noData: 'Нет данных'
-			}
+				noData: 'Нет данных',
+			},
 		},
 		map: {
 			title: 'Карта Амбассадоров',
@@ -433,7 +433,7 @@ export const translations = {
 			viewAll: 'Посмотреть всех амбассадоров →',
 			ambassador: 'Амбассадор',
 			ambassadors: 'Амбассадоры',
-			countries: 'Стран'
+			countries: 'Стран',
 		},
 		ambassadorProfile: {
 			active: 'Активен',
@@ -453,7 +453,7 @@ export const translations = {
 			backToNetwork: 'Назад к списку',
 			shareTitle: 'Профиль Амбассадора',
 			shareText: 'Посмотрите профиль амбассадора на RNE',
-			awardsTitle: 'Награды и Достижения'
-		}
-	}
-};
+			awardsTitle: 'Награды и Достижения',
+		},
+	},
+}

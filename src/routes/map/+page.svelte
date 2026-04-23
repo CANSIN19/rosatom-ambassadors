@@ -1,24 +1,26 @@
-<script lang="ts">
-	import { onMount } from 'svelte';
-	import { language } from '$lib/services/language';
-	import { translations } from '$lib/services/translations';
-	import { getImageUrl } from '$lib/utils';
-	import { ArrowLeft, MapPin, Users } from '@lucide/svelte';
-	import SEO from '$lib/components/SEO.svelte';
-	import { SvelteMap } from 'svelte/reactivity';
-	import type { PageData } from './$types';
+<script lang='ts'>
+	import type { PageData } from './$types'
+	import mapOgImage from '$lib/assets/images/global_network_map.png'
+	import ambassadorPlaceholder from '$lib/assets/placeholders/ambassador.png'
+	import SEO from '$lib/components/SEO.svelte'
+	import { language } from '$lib/services/language'
+	import { translations } from '$lib/services/translations'
+	import { getImageUrl } from '$lib/utils'
+	import { ArrowLeft, MapPin, Users } from '@lucide/svelte'
+	import { onMount } from 'svelte'
+	import { SvelteMap } from 'svelte/reactivity'
 
-	let { data } = $props<{ data: PageData }>();
+	const { data } = $props<{ data: PageData }>()
 
-	let mapContainer: HTMLDivElement;
-	let map: L.Map | null = null;
+	let mapContainer: HTMLDivElement
+	let map: L.Map | null = null
 
 	onMount(async () => {
 		// Dynamically import Leaflet (client-side only)
-		const L = await import('leaflet');
+		const L = await import('leaflet')
 
 		// Import Leaflet CSS
-		await import('leaflet/dist/leaflet.css');
+		await import('leaflet/dist/leaflet.css')
 
 		// Initialize map centered on Eurasia
 		map = L.map(mapContainer, {
@@ -28,77 +30,77 @@
 			maxZoom: 10,
 			zoomControl: false,
 			scrollWheelZoom: true,
-			attributionControl: false
-		});
+			attributionControl: false,
+		})
 
 		L.control
 			.zoom({
-				position: 'bottomright'
+				position: 'bottomright',
 			})
-			.addTo(map);
+			.addTo(map)
 
 		// Define tile layers
 		const lightTiles = L.tileLayer(
 			'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
 			{
 				subdomains: 'abcd',
-				maxZoom: 20
-			}
-		);
+				maxZoom: 20,
+			},
+		)
 
 		const darkTiles = L.tileLayer(
 			'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
 			{
 				attribution:
 					'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom, Intermap, iPC, USGS, FAO, NPS, NRCAN, GeoBase, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), and the GIS User Community',
-				maxZoom: 16
-			}
-		);
+				maxZoom: 16,
+			},
+		)
 
-		let currentTiles = lightTiles;
+		let currentTiles = lightTiles
 
 		const updateTiles = (theme: string) => {
-			if (!map) return;
-			map.removeLayer(currentTiles);
-			currentTiles = theme === 'synthwave' ? darkTiles : lightTiles;
-			currentTiles.addTo(map);
-		};
+			if (!map) return
+			map.removeLayer(currentTiles)
+			currentTiles = theme === 'synthwave' ? darkTiles : lightTiles
+			currentTiles.addTo(map)
+		}
 
 		// Initial sync
-		const initialTheme = document.documentElement.getAttribute('data-theme') || 'light';
-		updateTiles(initialTheme);
+		const initialTheme = document.documentElement.getAttribute('data-theme') || 'light'
+		updateTiles(initialTheme)
 
 		// Watch for theme changes
 		const observer = new MutationObserver((mutations) => {
 			mutations.forEach((mutation) => {
 				if (mutation.attributeName === 'data-theme') {
-					const newTheme = document.documentElement.getAttribute('data-theme') || 'light';
-					updateTiles(newTheme);
+					const newTheme = document.documentElement.getAttribute('data-theme') || 'light'
+					updateTiles(newTheme)
 				}
-			});
-		});
+			})
+		})
 
-		observer.observe(document.documentElement, { attributes: true });
+		observer.observe(document.documentElement, { attributes: true })
 
 		// Group ambassadors by country coordinates
-		type AmbassadorWithCoords = (typeof data.ambassadors)[0];
-		const groupedByCoords = new SvelteMap<string, AmbassadorWithCoords[]>();
+		type AmbassadorWithCoords = (typeof data.ambassadors)[0]
+		const groupedByCoords = new SvelteMap<string, AmbassadorWithCoords[]>()
 
 		data.ambassadors.forEach((amb: AmbassadorWithCoords) => {
 			if (amb.latitude && amb.longitude) {
-				const key = `${amb.latitude},${amb.longitude}`;
+				const key = `${amb.latitude},${amb.longitude}`
 				if (!groupedByCoords.has(key)) {
-					groupedByCoords.set(key, []);
+					groupedByCoords.set(key, [])
 				}
-				groupedByCoords.get(key)!.push(amb);
+				groupedByCoords.get(key)!.push(amb)
 			}
-		});
+		})
 
 		// Add markers for each country with ambassadors
 		groupedByCoords.forEach((ambs, coordKey) => {
-			const [lat, lng] = coordKey.split(',').map(Number);
-			const countryName = $language === 'ru' ? ambs[0].country_ru : ambs[0].country_en;
-			const flag = ambs[0].countryFlag || '🌍';
+			const [lat, lng] = coordKey.split(',').map(Number)
+			const countryName = $language === 'ru' ? ambs[0].country_ru : ambs[0].country_en
+			const flag = ambs[0].countryFlag || '🌍'
 
 			// Custom marker icon with count
 			const ambassadorIcon = L.divIcon({
@@ -118,10 +120,10 @@
 					</div>
 				`,
 				iconSize: [40, 40],
-				iconAnchor: [20, 20]
-			});
+				iconAnchor: [20, 20],
+			})
 
-			const marker = L.marker([lat, lng], { icon: ambassadorIcon }).addTo(map!);
+			const marker = L.marker([lat, lng], { icon: ambassadorIcon }).addTo(map!)
 
 			// Create popup content
 			const popupContent = `
@@ -135,12 +137,12 @@
 					</div>
 					<div class="popup-list">
 						${ambs
-							.slice(0, 5)
-							.map(
-								(amb: AmbassadorWithCoords) => `
+					.slice(0, 5)
+					.map(
+						(amb: AmbassadorWithCoords) => `
 							<a href="/ambassadors/@${amb.slug}" class="popup-ambassador-link">
 								<div class="popup-ambassador">
-									<img src="${getImageUrl('ambassadors', amb.id, amb.image)}" onerror="this.src='/images/placeholders/ambassador.png'" alt="${$language === 'ru' ? amb.name_ru : amb.name_en}" class="popup-avatar" />
+									<img src="${getImageUrl('ambassadors', amb.id, amb.image)}" onerror="this.src='${ambassadorPlaceholder}'" alt="${$language === 'ru' ? amb.name_ru : amb.name_en}" class="popup-avatar" />
 									<div class="popup-info">
 										<div class="popup-name">${$language === 'ru' ? amb.name_ru : amb.name_en}</div>
 										<div class="popup-role">${$language === 'ru' ? amb.role_ru : amb.role_en}</div>
@@ -148,74 +150,74 @@
 									<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="popup-arrow"><path d="m9 18 6-6-6-6"/></svg>
 								</div>
 							</a>
-						`
-							)
-							.join('')}
+						`,
+					)
+					.join('')}
 						${ambs.length > 5 ? `<div class="popup-more">+${ambs.length - 5} more</div>` : ''}
 					</div>
 					<a href="/ambassadors" class="popup-link">${translations[$language].map.viewAll}</a>
 				</div>
-			`;
+			`
 
 			marker.bindPopup(popupContent, {
 				maxWidth: 320,
 				className: 'ambassador-popup',
 				closeButton: false,
 				autoPanPaddingTopLeft: [50, 150],
-				autoPanPaddingBottomRight: [50, 50]
-			});
-		});
-	});
-	let activeCountryCount = $derived(
-		new Set(data.ambassadors.map((a: { country_en: string }) => a.country_en)).size
-	);
+				autoPanPaddingBottomRight: [50, 50],
+			})
+		})
+	})
+	const activeCountryCount = $derived(
+		new Set(data.ambassadors.map((a: { country_en: string }) => a.country_en)).size,
+	)
 </script>
 
 <SEO
 	title={translations[$language].map.title}
-	description="Interactive world map showing ROSATOM ambassador locations around the globe."
-	image="/images/global_network_map.png"
+	description='Interactive world map showing ROSATOM ambassador locations around the globe.'
+	image={mapOgImage}
 />
 
-<div class="min-h-screen bg-base-100">
+<div class='min-h-screen bg-base-100'>
 	<!-- Header -->
 	<!-- Header (Floating) -->
 	<header
-		class="absolute top-4 right-4 left-4 z-[1000] rounded-2xl border border-base-content/20 bg-base-100/60 shadow-xl backdrop-blur-xl transition-all sm:top-6 sm:right-6 sm:left-6"
+		class='absolute top-4 right-4 left-4 z-1000 rounded-2xl border border-base-content/20 bg-base-100/60 shadow-xl backdrop-blur-xl transition-all sm:top-6 sm:right-6 sm:left-6'
 	>
-		<div class="flex items-center justify-between px-4 py-3 sm:px-5 sm:py-4">
+		<div class='flex items-center justify-between px-4 py-3 sm:px-5 sm:py-4'>
 			<a
-				href="/#ambassadors"
-				class="group flex items-center gap-2 text-sm font-bold text-base-content/80 transition-colors hover:text-primary sm:text-base"
+				href='/#ambassadors'
+				class='group flex items-center gap-2 text-sm font-bold text-base-content/80 transition-colors hover:text-primary sm:text-base'
 			>
 				<div
-					class="flex h-8 w-8 items-center justify-center rounded-full bg-base-content/5 transition-colors group-hover:bg-primary/10 group-hover:text-primary sm:h-10 sm:w-10"
+					class='flex h-8 w-8 items-center justify-center rounded-full bg-base-content/5 transition-colors group-hover:bg-primary/10 group-hover:text-primary sm:h-10 sm:w-10'
 				>
-					<ArrowLeft size={18} class="sm:h-5 sm:w-5" />
+					<ArrowLeft size={18} class='sm:h-5 sm:w-5' />
 				</div>
-				<span class="hidden sm:inline">{translations[$language].map.back}</span>
+				<span class='hidden sm:inline'>{translations[$language].map.back}</span>
 			</a>
 
 			<div
-				class="absolute top-1/2 left-1/2 flex max-w-[50%] -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-2 overflow-hidden"
+				class='absolute top-1/2 left-1/2 flex max-w-[50%] -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-2 overflow-hidden'
 			>
 				<div
-					class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary sm:h-10 sm:w-10"
+					class='flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary sm:h-10 sm:w-10'
 				>
-					<MapPin size={18} class="sm:h-5 sm:w-5" />
+					<MapPin size={18} class='sm:h-5 sm:w-5' />
 				</div>
-				<h1 class="truncate text-sm font-extrabold tracking-tight text-base-content sm:text-xl">
+				<h1 class='truncate text-sm font-extrabold tracking-tight text-base-content sm:text-xl'>
 					{translations[$language].map.title}
 				</h1>
 			</div>
 
 			<div
-				class="badge h-8 gap-1.5 border-none bg-primary/10 px-3 text-primary transition-all hover:bg-primary hover:text-primary-content sm:h-10 sm:px-4"
+				class='badge h-8 gap-1.5 border-none bg-primary/10 px-3 text-primary transition-all hover:bg-primary hover:text-primary-content sm:h-10 sm:px-4'
 			>
-				<Users size={14} class="sm:h-4 sm:w-4" />
-				<span class="text-sm font-black sm:text-base">{data.ambassadors.length}</span>
-				<span class="hidden text-xs font-bold sm:inline sm:text-sm"
-					>{translations[$language].map.count}</span
+				<Users size={14} class='sm:h-4 sm:w-4' />
+				<span class='text-sm font-black sm:text-base'>{data.ambassadors.length}</span>
+				<span class='hidden text-xs font-bold sm:inline sm:text-sm'
+				>{translations[$language].map.count}</span
 				>
 			</div>
 		</div>
@@ -223,58 +225,58 @@
 
 	<!-- Map Container -->
 	<!-- Map Container -->
-	<div class="relative h-screen w-full overflow-hidden">
+	<div class='relative h-screen w-full overflow-hidden'>
 		<div
-			class="pointer-events-none absolute inset-0 z-10 shadow-[inner_0_0_100px_rgba(0,0,0,0.1)]"
+			class='pointer-events-none absolute inset-0 z-10 shadow-[inner_0_0_100px_rgba(0,0,0,0.1)]'
 		></div>
-		<div bind:this={mapContainer} class="h-full w-full bg-base-200"></div>
+		<div bind:this={mapContainer} class='h-full w-full bg-base-200'></div>
 
 		<!-- Legend -->
 		<!-- Legend -->
 		<div
-			class="absolute bottom-4 left-4 z-[1000] flex flex-col items-start gap-2 transition-all sm:bottom-6 sm:left-6"
+			class='absolute bottom-4 left-4 z-1000 flex flex-col items-start gap-2 transition-all sm:bottom-6 sm:left-6'
 		>
 			<!-- Legend Toggle (Mobile) -->
 			<button
-				class="btn btn-circle border-base-content/20 bg-base-100/60 shadow-lg backdrop-blur-xl btn-sm hover:bg-base-100/80 sm:hidden"
-				aria-label="Toggle Legend"
+				class='btn btn-circle border-base-content/20 bg-base-100/60 shadow-lg backdrop-blur-xl btn-sm hover:bg-base-100/80 sm:hidden'
+				aria-label='Toggle Legend'
 				onclick={() => {
-					const legendContent = document.getElementById('legend-content');
-					if (legendContent) legendContent.classList.toggle('hidden');
+					const legendContent = document.getElementById('legend-content')
+					if (legendContent) legendContent.classList.toggle('hidden')
 				}}
 			>
-				<div class="h-4 w-4 rounded-full bg-primary"></div>
+				<div class='h-4 w-4 rounded-full bg-primary'></div>
 			</button>
 
 			<!-- Legend Content -->
 			<div
-				id="legend-content"
-				class="hidden min-w-[180px] flex-col gap-3 rounded-2xl border border-base-content/20 bg-base-100/60 p-4 shadow-2xl backdrop-blur-xl transition-all hover:bg-base-100/80 sm:flex sm:min-w-[200px] sm:p-5"
+				id='legend-content'
+				class='hidden min-w-[180px] flex-col gap-3 rounded-2xl border border-base-content/20 bg-base-100/60 p-4 shadow-2xl backdrop-blur-xl transition-all hover:bg-base-100/80 sm:flex sm:min-w-[200px] sm:p-5'
 			>
-				<h3 class="text-[10px] font-bold tracking-tight text-base-content/90 uppercase sm:text-xs">
+				<h3 class='text-[10px] font-bold tracking-tight text-base-content/90 uppercase sm:text-xs'>
 					{translations[$language].map.legend}
 				</h3>
 
-				<div class="flex items-center gap-3">
-					<div class="relative">
-						<div class="h-4 w-4 rounded-full bg-primary shadow-lg sm:h-5 sm:w-5"></div>
+				<div class='flex items-center gap-3'>
+					<div class='relative'>
+						<div class='h-4 w-4 rounded-full bg-primary shadow-lg sm:h-5 sm:w-5'></div>
 						<div
-							class="absolute inset-0 h-4 w-4 animate-ping rounded-full bg-primary opacity-40 sm:h-5 sm:w-5"
+							class='absolute inset-0 h-4 w-4 animate-ping rounded-full bg-primary opacity-40 sm:h-5 sm:w-5'
 						></div>
 					</div>
-					<div class="flex flex-col">
-						<span class="text-xs font-bold text-base-content sm:text-sm"
-							>{translations[$language].map.location}</span
+					<div class='flex flex-col'>
+						<span class='text-xs font-bold text-base-content sm:text-sm'
+						>{translations[$language].map.location}</span
 						>
-						<span class="text-[10px] font-medium text-base-content/60">
+						<span class='text-[10px] font-medium text-base-content/60'>
 							{activeCountryCount}
 							{translations[$language].map.countries || 'Countries'}
 						</span>
 					</div>
 				</div>
 
-				<div class="border-t border-base-content/10 pt-3">
-					<p class="text-[10px] leading-relaxed font-medium text-base-content/60">
+				<div class='border-t border-base-content/10 pt-3'>
+					<p class='text-[10px] leading-relaxed font-medium text-base-content/60'>
 						{translations[$language].map.clickInfo}
 					</p>
 				</div>

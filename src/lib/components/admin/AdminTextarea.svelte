@@ -1,13 +1,13 @@
-<script lang="ts">
+<script lang='ts'>
 	interface Props {
-		label: string;
-		value: string;
-		placeholder?: string;
-		required?: boolean;
-		rows?: number;
-		class?: string;
-		name?: string;
-		id?: string;
+		label: string
+		value: string
+		placeholder?: string
+		required?: boolean
+		rows?: number
+		class?: string
+		name?: string
+		id?: string
 	}
 
 	let {
@@ -18,12 +18,12 @@
 		rows = 3,
 		class: className = '',
 		name,
-		id
-	}: Props = $props();
+		id,
+	}: Props = $props()
 </script>
 
-<fieldset class="fieldset {className}">
-	<legend class="fieldset-legend pb-2 text-sm font-medium text-base-content/70">{label}</legend>
+<fieldset class='fieldset {className}'>
+	<legend class='fieldset-legend pb-2 text-sm font-medium text-base-content/70'>{label}</legend>
 	<textarea
 		{id}
 		{name}
@@ -31,6 +31,6 @@
 		{placeholder}
 		{required}
 		{rows}
-		class="textarea w-full resize-none border-base-content/10 bg-base-100/50 transition-all duration-300 focus:border-primary/50 focus:bg-base-100/80"
+		class='textarea w-full resize-none border-base-content/10 bg-base-100/50 transition-all duration-300 focus:border-primary/50 focus:bg-base-100/80'
 	></textarea>
 </fieldset>

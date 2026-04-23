@@ -1,25 +1,29 @@
-import { db } from '$lib/server/db';
-import {
-	ambassadors,
-	events,
-	news,
-	countries,
-	cms_content,
-	messages,
-	universities
-} from '$lib/server/db/schema';
-import { eq, ne, sql, asc, desc, and, isNotNull } from 'drizzle-orm';
 import type {
 	Ambassador,
-	Event,
-	NewsItem,
-	Country,
+	AmbassadorWithAwards,
 	CMSContent,
+	Country,
+	Event,
 	Message,
-	University
-} from '$lib/types';
-
-// ... (getAmbassadors same)
+	NewAmbassador,
+	NewAward,
+	NewEvent,
+	NewMessage,
+	NewsItem,
+	University,
+} from '$lib/server/db/schema'
+import { db } from '$lib/server/db'
+import {
+	ambassadors,
+	awards,
+	cms_content,
+	countries,
+	events,
+	messages,
+	news,
+	universities,
+} from '$lib/server/db/schema'
+import { and, asc, desc, eq, ne, sql } from 'drizzle-orm'
 
 export async function getCountries(onlyWithAmbassadors = false): Promise<Country[]> {
 	try {
@@ -35,25 +39,27 @@ export async function getCountries(onlyWithAmbassadors = false): Promise<Country
 					longitude: countries.longitude,
 					created: countries.created,
 					updated: countries.updated,
-					ambassador_count: sql<number>`count(${ambassadors.id})`
+					ambassador_count: sql<number>`count(${ambassadors.id})`,
 				})
 				.from(countries)
 				.innerJoin(ambassadors, eq(countries.name_en, ambassadors.country_en))
 				.groupBy(countries.id)
-				.orderBy(asc(countries.name_en));
+				.orderBy(asc(countries.name_en))
 
-			return records.map((r) => ({
+			return records.map(r => ({
 				...r,
-				ambassador_count: Number(r.ambassador_count)
-			})) as unknown as Country[];
+				ambassador_count: Number(r.ambassador_count),
+			})) as Country[]
 		}
-		const records = await db.select().from(countries).orderBy(asc(countries.name_en)).all();
-		return records as unknown as Country[];
-	} catch (error) {
-		console.error('Failed to fetch countries:', error);
-		return [];
+		const records = await db.select().from(countries).orderBy(asc(countries.name_en)).all()
+		return records as Country[]
+	}
+	catch (error) {
+		console.error('Failed to fetch countries:', error)
+		return []
 	}
 }
+
 export async function getAmbassadors(onlyActive = true): Promise<Ambassador[]> {
 	try {
 		const results = await db
@@ -72,19 +78,19 @@ export async function getAmbassadors(onlyActive = true): Promise<Ambassador[]> {
 				contributions_en: ambassadors.contributions_en,
 				contributions_ru: ambassadors.contributions_ru,
 				isAlumni: ambassadors.isAlumni,
-				awards_json: ambassadors.awards_json,
 				image_mime_type: ambassadors.image_mime_type,
 				created: ambassadors.created,
 				updated: ambassadors.updated,
-				image: sql<boolean>`CASE WHEN ${ambassadors.image} IS NOT NULL THEN 1 ELSE 0 END`
+				image: sql<boolean>`CASE WHEN ${ambassadors.image} IS NOT NULL THEN 1 ELSE 0 END`,
 			})
 			.from(ambassadors)
-			.where(onlyActive ? eq(ambassadors.isAlumni, false) : sql`1=1`);
+			.where(onlyActive ? eq(ambassadors.isAlumni, false) : sql`1=1`)
 
-		return results as unknown as Ambassador[];
-	} catch (error) {
-		console.error('Failed to fetch ambassadors:', error);
-		return [];
+		return results as Ambassador[]
+	}
+	catch (error) {
+		console.error('Failed to fetch ambassadors:', error)
+		return []
 	}
 }
 
@@ -106,23 +112,23 @@ export async function getAlumni(): Promise<Ambassador[]> {
 				contributions_en: ambassadors.contributions_en,
 				contributions_ru: ambassadors.contributions_ru,
 				isAlumni: ambassadors.isAlumni,
-				awards_json: ambassadors.awards_json,
 				image_mime_type: ambassadors.image_mime_type,
 				created: ambassadors.created,
 				updated: ambassadors.updated,
-				image: sql<boolean>`CASE WHEN ${ambassadors.image} IS NOT NULL THEN 1 ELSE 0 END`
+				image: sql<boolean>`CASE WHEN ${ambassadors.image} IS NOT NULL THEN 1 ELSE 0 END`,
 			})
 			.from(ambassadors)
-			.where(eq(ambassadors.isAlumni, true));
+			.where(eq(ambassadors.isAlumni, true))
 
-		return results as unknown as Ambassador[];
-	} catch (error) {
-		console.error('Failed to fetch alumni:', error);
-		return [];
+		return results as Ambassador[]
+	}
+	catch (error) {
+		console.error('Failed to fetch alumni:', error)
+		return []
 	}
 }
 
-export async function getAmbassadorsWithAwards(): Promise<Ambassador[]> {
+export async function getAmbassadorsWithAwards(onlyActive = true): Promise<(AmbassadorWithAwards & { flag: string | null })[]> {
 	try {
 		const results = await db
 			.select({
@@ -140,28 +146,28 @@ export async function getAmbassadorsWithAwards(): Promise<Ambassador[]> {
 				contributions_en: ambassadors.contributions_en,
 				contributions_ru: ambassadors.contributions_ru,
 				isAlumni: ambassadors.isAlumni,
-				awards_json: ambassadors.awards_json,
 				image_mime_type: ambassadors.image_mime_type,
 				created: ambassadors.created,
 				updated: ambassadors.updated,
-				image: sql<boolean>`CASE WHEN ${ambassadors.image} IS NOT NULL THEN 1 ELSE 0 END`
+				image: sql<boolean>`CASE WHEN ${ambassadors.image} IS NOT NULL THEN 1 ELSE 0 END`,
+				flag: countries.flag,
 			})
 			.from(ambassadors)
-			.where(isNotNull(ambassadors.awards_json));
+			.leftJoin(countries, eq(ambassadors.country_en, countries.name_en))
+			.where(onlyActive ? eq(ambassadors.isAlumni, false) : sql`1=1`)
 
-		// Parse awards_json and filter out ambassadors with empty arrays
-		return (results as unknown as Ambassador[]).filter((a) => {
-			try {
-				const awards = JSON.parse(a.awards_json || '[]');
-				a.awards = awards;
-				return awards.length > 0;
-			} catch {
-				return false;
-			}
-		});
-	} catch (error) {
-		console.error('Failed to fetch ambassadors with awards:', error);
-		return [];
+		const allAwards = await db.select().from(awards).all()
+
+		const withAwards = (results as (AmbassadorWithAwards & { flag: string | null })[]).map((a) => {
+			a.awards = allAwards.filter(aw => aw.ambassador_id === a.id)
+			return a
+		})
+
+		return withAwards.filter(a => a.awards.length > 0)
+	}
+	catch (error) {
+		console.error('Failed to fetch ambassadors with awards:', error)
+		return []
 	}
 }
 
@@ -170,11 +176,12 @@ export async function getAmbassadorCount(): Promise<number> {
 		const [result] = await db
 			.select({ count: sql<number>`count(*)` })
 			.from(ambassadors)
-			.where(eq(ambassadors.isAlumni, false));
-		return result.count;
-	} catch (error) {
-		console.error('Failed to fetch ambassador count:', error);
-		return 0;
+			.where(eq(ambassadors.isAlumni, false))
+		return result.count
+	}
+	catch (error) {
+		console.error('Failed to fetch ambassador count:', error)
+		return 0
 	}
 }
 
@@ -185,17 +192,18 @@ export async function getRandomAmbassadorsWithImages(limit = 4): Promise<Ambassa
 				id: ambassadors.id,
 				name_en: ambassadors.name_en,
 				name_ru: ambassadors.name_ru,
-				image: sql<boolean>`1`
+				image: sql<boolean>`1`,
 			})
 			.from(ambassadors)
-			.where(isNotNull(ambassadors.image))
+			.where(sql`${ambassadors.image} IS NOT NULL`)
 			.orderBy(sql`RANDOM()`)
-			.limit(limit);
+			.limit(limit)
 
-		return results as unknown as Ambassador[];
-	} catch (error) {
-		console.error('Failed to fetch random ambassadors:', error);
-		return [];
+		return results.map(r => r as Ambassador)
+	}
+	catch (error) {
+		console.error('Failed to fetch random ambassadors:', error)
+		return []
 	}
 }
 
@@ -217,23 +225,23 @@ export async function getAmbassadorById(id: string): Promise<Ambassador | null> 
 				contributions_en: ambassadors.contributions_en,
 				contributions_ru: ambassadors.contributions_ru,
 				isAlumni: ambassadors.isAlumni,
-				awards_json: ambassadors.awards_json,
 				image_mime_type: ambassadors.image_mime_type,
 				created: ambassadors.created,
 				updated: ambassadors.updated,
-				image: sql<boolean>`CASE WHEN ${ambassadors.image} IS NOT NULL THEN 1 ELSE 0 END`
+				image: sql<boolean>`CASE WHEN ${ambassadors.image} IS NOT NULL THEN 1 ELSE 0 END`,
 			})
 			.from(ambassadors)
 			.where(eq(ambassadors.id, id))
-			.get();
-		return (record as unknown as Ambassador) || null;
-	} catch (error) {
-		console.error('Failed to fetch ambassador:', error);
-		return null;
+			.get()
+		return (record as Ambassador) || null
+	}
+	catch (error) {
+		console.error('Failed to fetch ambassador:', error)
+		return null
 	}
 }
 
-export async function getAmbassadorBySlug(slug: string): Promise<Ambassador | null> {
+export async function getAmbassadorBySlug(slug: string): Promise<AmbassadorWithAwards | null> {
 	try {
 		const record = await db
 			.select({
@@ -251,26 +259,22 @@ export async function getAmbassadorBySlug(slug: string): Promise<Ambassador | nu
 				contributions_en: ambassadors.contributions_en,
 				contributions_ru: ambassadors.contributions_ru,
 				isAlumni: ambassadors.isAlumni,
-				awards_json: ambassadors.awards_json,
 				image_mime_type: ambassadors.image_mime_type,
 				created: ambassadors.created,
 				updated: ambassadors.updated,
-				image: sql<boolean>`CASE WHEN ${ambassadors.image} IS NOT NULL THEN 1 ELSE 0 END`
+				image: sql<boolean>`CASE WHEN ${ambassadors.image} IS NOT NULL THEN 1 ELSE 0 END`,
 			})
 			.from(ambassadors)
 			.where(eq(ambassadors.slug, slug))
-			.get();
-		if (!record) return null;
-		const amb = record as unknown as Ambassador;
-		try {
-			amb.awards = JSON.parse(amb.awards_json || '[]');
-		} catch {
-			amb.awards = [];
-		}
-		return amb;
-	} catch (error) {
-		console.error('Failed to fetch ambassador by slug:', error);
-		return null;
+			.get()
+		if (!record) return null
+		const amb = record as AmbassadorWithAwards
+		amb.awards = await db.select().from(awards).where(eq(awards.ambassador_id, amb.id)).all()
+		return amb
+	}
+	catch (error) {
+		console.error('Failed to fetch ambassador by slug:', error)
+		return null
 	}
 }
 
@@ -293,14 +297,15 @@ export async function getEvents(): Promise<Event[]> {
 				event_date: events.event_date,
 				created: events.created,
 				updated: events.updated,
-				image: sql<boolean>`CASE WHEN ${events.image} IS NOT NULL THEN 1 ELSE 0 END`
+				image: sql<boolean>`CASE WHEN ${events.image} IS NOT NULL THEN 1 ELSE 0 END`,
 			})
 			.from(events)
-			.all();
-		return records as unknown as Event[];
-	} catch (error) {
-		console.error('Failed to fetch events:', error);
-		return [];
+			.all()
+		return records.map(r => r as Event)
+	}
+	catch (error) {
+		console.error('Failed to fetch events:', error)
+		return []
 	}
 }
 
@@ -323,15 +328,16 @@ export async function getEventById(id: string): Promise<Event | null> {
 				event_date: events.event_date,
 				created: events.created,
 				updated: events.updated,
-				image: sql<boolean>`CASE WHEN ${events.image} IS NOT NULL THEN 1 ELSE 0 END`
+				image: sql<boolean>`CASE WHEN ${events.image} IS NOT NULL THEN 1 ELSE 0 END`,
 			})
 			.from(events)
 			.where(eq(events.id, id))
-			.get();
-		return (record as unknown as Event) || null;
-	} catch (error) {
-		console.error('Failed to fetch event:', error);
-		return null;
+			.get()
+		return (record as Event) || null
+	}
+	catch (error) {
+		console.error('Failed to fetch event:', error)
+		return null
 	}
 }
 
@@ -353,25 +359,27 @@ export async function getEventBySlug(slug: string): Promise<Event | null> {
 				description_ru: events.description_ru,
 				created: events.created,
 				updated: events.updated,
-				image: sql<boolean>`CASE WHEN ${events.image} IS NOT NULL THEN 1 ELSE 0 END`
+				image: sql<boolean>`CASE WHEN ${events.image} IS NOT NULL THEN 1 ELSE 0 END`,
 			})
 			.from(events)
 			.where(eq(events.slug, slug))
-			.get();
-		return (record as unknown as Event) || null;
-	} catch (error) {
-		console.error('Failed to fetch event by slug:', error);
-		return null;
+			.get()
+		return (record as Event) || null
+	}
+	catch (error) {
+		console.error('Failed to fetch event by slug:', error)
+		return null
 	}
 }
 
 export async function getEventCount(): Promise<number> {
 	try {
-		const [result] = await db.select({ count: sql<number>`count(*)` }).from(events);
-		return result.count;
-	} catch (error) {
-		console.error('Failed to fetch event count:', error);
-		return 0;
+		const [result] = await db.select({ count: sql<number>`count(*)` }).from(events)
+		return result.count
+	}
+	catch (error) {
+		console.error('Failed to fetch event count:', error)
+		return 0
 	}
 }
 
@@ -390,35 +398,41 @@ export async function getNews(): Promise<NewsItem[]> {
 				excerpt_ru: news.excerpt_ru,
 				created: news.created,
 				updated: news.updated,
-				image: sql<boolean>`CASE WHEN ${news.image} IS NOT NULL THEN 1 ELSE 0 END`
+				image: sql<boolean>`CASE WHEN ${news.image} IS NOT NULL THEN 1 ELSE 0 END`,
 			})
 			.from(news)
-			.all();
-		return records as unknown as NewsItem[];
-	} catch (error) {
-		console.error('Failed to fetch news:', error);
-		return [];
+			.all()
+		return records.map(r => r as NewsItem)
+	}
+	catch (error) {
+		console.error('Failed to fetch news:', error)
+		return []
 	}
 }
 
 export async function getLatestNewsInfo(): Promise<{
-	slug: string;
-	title_en: string;
-	title_ru: string;
+	slug: string
+	title_en: string
+	title_ru: string
 } | null> {
 	try {
 		const record = await db
-			.select({ slug: news.slug, title_en: news.title_en, title_ru: news.title_ru })
+			.select({
+				slug: news.slug,
+				title_en: news.title_en,
+				title_ru: news.title_ru,
+			})
 			.from(news)
 			.orderBy(desc(news.created))
 			.limit(1)
-			.get();
+			.get()
 		return record && record.slug
-			? (record as { slug: string; title_en: string; title_ru: string })
-			: null;
-	} catch (error) {
-		console.error('Failed to fetch latest news info:', error);
-		return null;
+			? (record as { slug: string, title_en: string, title_ru: string })
+			: null
+	}
+	catch (error) {
+		console.error('Failed to fetch latest news info:', error)
+		return null
 	}
 }
 
@@ -437,15 +451,16 @@ export async function getNewsById(id: string): Promise<NewsItem | null> {
 				excerpt_ru: news.excerpt_ru,
 				created: news.created,
 				updated: news.updated,
-				image: sql<boolean>`CASE WHEN ${news.image} IS NOT NULL THEN 1 ELSE 0 END`
+				image: sql<boolean>`CASE WHEN ${news.image} IS NOT NULL THEN 1 ELSE 0 END`,
 			})
 			.from(news)
 			.where(eq(news.id, id))
-			.get();
-		return (record as unknown as NewsItem) || null;
-	} catch (error) {
-		console.error('Failed to fetch news item:', error);
-		return null;
+			.get()
+		return (record as NewsItem) || null
+	}
+	catch (error) {
+		console.error('Failed to fetch news item:', error)
+		return null
 	}
 }
 
@@ -464,27 +479,27 @@ export async function getNewsBySlug(slug: string): Promise<NewsItem | null> {
 				excerpt_ru: news.excerpt_ru,
 				created: news.created,
 				updated: news.updated,
-				image: sql<boolean>`CASE WHEN ${news.image} IS NOT NULL THEN 1 ELSE 0 END`
+				image: sql<boolean>`CASE WHEN ${news.image} IS NOT NULL THEN 1 ELSE 0 END`,
 			})
 			.from(news)
 			.where(eq(news.slug, slug))
-			.get();
-		return (record as unknown as NewsItem) || null;
-	} catch (error) {
-		console.error('Failed to fetch news item by slug:', error);
-		return null;
+			.get()
+		return (record as NewsItem) || null
+	}
+	catch (error) {
+		console.error('Failed to fetch news item by slug:', error)
+		return null
 	}
 }
 
 export async function getRelatedContent(currentNewsId: string): Promise<{
-	relatedNews: NewsItem | null;
-	upcomingEvent: Event | null;
-	fallbackNews: NewsItem | null;
+	relatedNews: NewsItem | null
+	upcomingEvent: Event | null
+	fallbackNews: NewsItem | null
 }> {
 	try {
-		const today = new Date().toISOString().split('T')[0];
+		const today = new Date().toISOString().split('T')[0]
 
-		// Get one other news item, most recent first, excluding current
 		const relatedNewsRecord = await db
 			.select({
 				id: news.id,
@@ -498,15 +513,14 @@ export async function getRelatedContent(currentNewsId: string): Promise<{
 				excerpt_ru: news.excerpt_ru,
 				created: news.created,
 				updated: news.updated,
-				image: sql<boolean>`CASE WHEN ${news.image} IS NOT NULL THEN 1 ELSE 0 END`
+				image: sql<boolean>`CASE WHEN ${news.image} IS NOT NULL THEN 1 ELSE 0 END`,
 			})
 			.from(news)
 			.where(ne(news.id, currentNewsId))
 			.orderBy(desc(news.created))
 			.limit(1)
-			.get();
+			.get()
 
-		// Get one upcoming event (event_date >= today)
 		const upcomingEventRecord = await db
 			.select({
 				id: events.id,
@@ -524,16 +538,15 @@ export async function getRelatedContent(currentNewsId: string): Promise<{
 				event_date: events.event_date,
 				created: events.created,
 				updated: events.updated,
-				image: sql<boolean>`CASE WHEN ${events.image} IS NOT NULL THEN 1 ELSE 0 END`
+				image: sql<boolean>`CASE WHEN ${events.image} IS NOT NULL THEN 1 ELSE 0 END`,
 			})
 			.from(events)
 			.where(sql`${events.event_date} >= ${today}`)
 			.orderBy(asc(events.event_date))
 			.limit(1)
-			.get();
+			.get()
 
-		// If no upcoming event, get a second news item as fallback
-		let fallbackNewsRecord = null;
+		let fallbackNewsRecord = null
 		if (!upcomingEventRecord && relatedNewsRecord) {
 			fallbackNewsRecord = await db
 				.select({
@@ -548,47 +561,46 @@ export async function getRelatedContent(currentNewsId: string): Promise<{
 					excerpt_ru: news.excerpt_ru,
 					created: news.created,
 					updated: news.updated,
-					image: sql<boolean>`CASE WHEN ${news.image} IS NOT NULL THEN 1 ELSE 0 END`
+					image: sql<boolean>`CASE WHEN ${news.image} IS NOT NULL THEN 1 ELSE 0 END`,
 				})
 				.from(news)
 				.where(and(ne(news.id, currentNewsId), ne(news.id, relatedNewsRecord.id)))
 				.orderBy(desc(news.created))
 				.limit(1)
-				.get();
+				.get()
 		}
 
 		return {
-			relatedNews: (relatedNewsRecord as unknown as NewsItem) || null,
-			upcomingEvent: (upcomingEventRecord as unknown as Event) || null,
-			fallbackNews: (fallbackNewsRecord as unknown as NewsItem) || null
-		};
-	} catch (error) {
-		console.error('Failed to fetch related content:', error);
-		return { relatedNews: null, upcomingEvent: null, fallbackNews: null };
+			relatedNews: (relatedNewsRecord as NewsItem) || null,
+			upcomingEvent: (upcomingEventRecord as Event) || null,
+			fallbackNews: (fallbackNewsRecord as NewsItem) || null,
+		}
+	}
+	catch (error) {
+		console.error('Failed to fetch related content:', error)
+		return { relatedNews: null, upcomingEvent: null, fallbackNews: null }
 	}
 }
 
 export async function getUniversityCount(): Promise<number> {
 	try {
-		const [result] = await db.select({ count: sql<number>`count(*)` }).from(universities);
-		return result.count;
-	} catch (error) {
-		console.error('Failed to fetch university count:', error);
-		return 0;
+		const [result] = await db.select({ count: sql<number>`count(*)` }).from(universities)
+		return result.count
+	}
+	catch (error) {
+		console.error('Failed to fetch university count:', error)
+		return 0
 	}
 }
 
-export async function createCountry(data: Partial<Country>): Promise<Country | null> {
+export async function createCountry(data: Country): Promise<Country | null> {
 	try {
-		const [record] = await db
-			.insert(countries)
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			.values(data as any)
-			.returning();
-		return record as unknown as Country;
-	} catch (error) {
-		console.error('Failed to create country:', error);
-		return null;
+		const [record] = await db.insert(countries).values(data).returning()
+		return (record as Country) || null
+	}
+	catch (error) {
+		console.error('Failed to create country:', error)
+		return null
 	}
 }
 
@@ -598,145 +610,175 @@ export async function updateCountry(id: string, data: Partial<Country>): Promise
 			.update(countries)
 			.set({ ...data, updated: new Date().toISOString() })
 			.where(eq(countries.id, id))
-			.returning();
-		return record as unknown as Country;
-	} catch (error) {
-		console.error('Failed to update country:', error);
-		return null;
+			.returning()
+		return (record as Country) || null
+	}
+	catch (error) {
+		console.error('Failed to update country:', error)
+		return null
 	}
 }
 
 export async function deleteCountry(id: string): Promise<boolean> {
 	try {
-		await db.delete(countries).where(eq(countries.id, id));
-		return true;
-	} catch (error) {
-		console.error('Failed to delete country:', error);
-		return false;
+		await db.delete(countries).where(eq(countries.id, id))
+		return true
+	}
+	catch (error) {
+		console.error('Failed to delete country:', error)
+		return false
 	}
 }
 
-// Admin CRUD operations (No token needed, auth check should be done in route)
-export async function createAmbassador(data: Partial<Ambassador>): Promise<{ id: string } | null> {
+export async function createAmbassador(data: NewAmbassador, awardsList: Omit<NewAward, 'ambassador_id' | 'id'>[] = []): Promise<{ id: string } | null> {
 	try {
 		const [record] = await db
 			.insert(ambassadors)
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			.values(data as any)
-			.returning({ id: ambassadors.id });
-		return record;
-	} catch (error) {
-		console.error('Failed to create ambassador:', error);
-		return null;
+			.values(data)
+			.returning({ id: ambassadors.id })
+
+		if (record && awardsList.length > 0) {
+			await db.insert(awards).values(
+				awardsList.map(a => ({
+					...a,
+					ambassador_id: record.id,
+				})),
+			)
+		}
+		return record
+	}
+	catch (error) {
+		console.error('Failed to create ambassador:', error)
+		return null
 	}
 }
 
 export async function updateAmbassador(
 	id: string,
-	data: Partial<Ambassador>
+	data: Partial<NewAmbassador>,
+	awardsList?: Omit<NewAward, 'ambassador_id' | 'id'>[],
 ): Promise<{ id: string } | null> {
 	try {
 		const [record] = await db
 			.update(ambassadors)
 			.set({ ...data, updated: new Date().toISOString() })
 			.where(eq(ambassadors.id, id))
-			.returning({ id: ambassadors.id });
-		return record;
-	} catch (error) {
-		console.error('Failed to update ambassador:', error);
-		return null;
+			.returning({ id: ambassadors.id })
+
+		if (record && awardsList !== undefined) {
+			// Simple approach: delete all and re-insert
+			await db.delete(awards).where(eq(awards.ambassador_id, id))
+			if (awardsList.length > 0) {
+				await db.insert(awards).values(
+					awardsList.map(a => ({
+						...a,
+						ambassador_id: id,
+					})),
+				)
+			}
+		}
+		return record
+	}
+	catch (error) {
+		console.error('Failed to update ambassador:', error)
+		return null
 	}
 }
 
 export async function deleteAmbassador(id: string): Promise<boolean> {
 	try {
-		await db.delete(ambassadors).where(eq(ambassadors.id, id));
-		return true;
-	} catch (error) {
-		console.error('Failed to delete ambassador:', error);
-		return false;
+		await db.delete(ambassadors).where(eq(ambassadors.id, id))
+		return true
+	}
+	catch (error) {
+		console.error('Failed to delete ambassador:', error)
+		return false
 	}
 }
 
-export async function createEvent(data: Partial<Event>): Promise<{ id: string } | null> {
+export async function createEvent(data: NewEvent): Promise<{ id: string } | null> {
 	try {
 		const [record] = await db
 			.insert(events)
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			.values(data as any)
-			.returning({ id: events.id });
-		return record;
-	} catch (error) {
-		console.error('Failed to create event:', error);
-		return null;
+			.values(data)
+			.returning({ id: events.id })
+		return record
+	}
+	catch (error) {
+		console.error('Failed to create event:', error)
+		return null
 	}
 }
 
 export async function updateEvent(
 	id: string,
-	data: Partial<Event>
+	data: Partial<NewEvent>,
 ): Promise<{ id: string } | null> {
 	try {
 		const [record] = await db
 			.update(events)
 			.set({ ...data, updated: new Date().toISOString() })
 			.where(eq(events.id, id))
-			.returning({ id: events.id });
-		return record;
-	} catch (error) {
-		console.error('Failed to update event:', error);
-		return null;
+			.returning({ id: events.id })
+		return record
+	}
+	catch (error) {
+		console.error('Failed to update event:', error)
+		return null
 	}
 }
 
 export async function deleteEvent(id: string): Promise<boolean> {
 	try {
-		await db.delete(events).where(eq(events.id, id));
-		return true;
-	} catch (error) {
-		console.error('Failed to delete event:', error);
-		return false;
+		await db.delete(events).where(eq(events.id, id))
+		return true
+	}
+	catch (error) {
+		console.error('Failed to delete event:', error)
+		return false
 	}
 }
 
-export async function createNews(data: Partial<NewsItem>): Promise<{ id: string } | null> {
+export async function createNews(data: NewsItem): Promise<{ id: string } | null> {
 	try {
 		const [record] = await db
 			.insert(news)
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			.values(data as any)
-			.returning({ id: news.id });
-		return record;
-	} catch (error) {
-		console.error('Failed to create news:', error);
-		return null;
+			.values(data)
+			.returning({ id: news.id })
+		return record
+	}
+	catch (error) {
+		console.error('Failed to create news:', error)
+		return null
 	}
 }
 
 export async function updateNews(
 	id: string,
-	data: Partial<NewsItem>
+	data: Partial<NewsItem>,
 ): Promise<{ id: string } | null> {
 	try {
 		const [record] = await db
 			.update(news)
 			.set({ ...data, updated: new Date().toISOString() })
 			.where(eq(news.id, id))
-			.returning({ id: news.id });
-		return record;
-	} catch (error) {
-		console.error('Failed to update news:', error);
-		return null;
+			.returning({ id: news.id })
+		return record
+	}
+	catch (error) {
+		console.error('Failed to update news:', error)
+		return null
 	}
 }
 
 export async function deleteNews(id: string): Promise<boolean> {
 	try {
-		await db.delete(news).where(eq(news.id, id));
-		return true;
-	} catch (error) {
-		console.error('Failed to delete news:', error);
-		return false;
+		await db.delete(news).where(eq(news.id, id))
+		return true
+	}
+	catch (error) {
+		console.error('Failed to delete news:', error)
+		return false
 	}
 }
 
@@ -746,104 +788,96 @@ export async function getCMSContent(key: string): Promise<CMSContent | null> {
 			.select({
 				id: cms_content.id,
 				key: cms_content.key,
-				image: cms_content.image, // Keep as blob/buffer
+				image: cms_content.image,
 				image_mime_type: cms_content.image_mime_type,
-				created: sql<string>`CURRENT_TIMESTAMP`, // derived
-				updated: cms_content.updated
+				created: sql<string>`CURRENT_TIMESTAMP`,
+				updated: cms_content.updated,
 			})
 			.from(cms_content)
 			.where(eq(cms_content.key, key))
-			.get();
-		return (record as unknown as CMSContent) || null;
-	} catch (error) {
-		console.error('Failed to fetch CMS content:', error);
-		return null;
+			.get()
+		return (record as CMSContent) || null
+	}
+	catch (error) {
+		console.error('Failed to fetch CMS content:', error)
+		return null
 	}
 }
 
 export async function updateCMSContent(
 	key: string,
-	data: Partial<CMSContent>
+	data: Partial<CMSContent>,
 ): Promise<CMSContent | null> {
 	try {
-		// Check if exists
-		const existing = await db.select().from(cms_content).where(eq(cms_content.key, key)).get();
+		const existing = await db.select().from(cms_content).where(eq(cms_content.key, key)).get()
 
-		let record;
+		let record
 		if (existing) {
 			[record] = await db
 				.update(cms_content)
 				.set({ ...data, updated: new Date().toISOString() })
 				.where(eq(cms_content.key, key))
-				.returning();
-		} else {
+				.returning()
+		}
+		else {
 			[record] = await db
 				.insert(cms_content)
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				.values({ key, ...data } as any)
-				.returning();
+				.values({ key, ...data })
+				.returning()
 		}
 
-		return record as unknown as CMSContent;
-	} catch (error) {
-		console.error('Failed to update CMS content:', error);
-		return null;
+		return (record as CMSContent) || null
 	}
-}
-
-export async function createMessage(data: Partial<Message>): Promise<Message | null> {
-	try {
-		const [record] = await db
-			.insert(messages)
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			.values(data as any)
-			.returning();
-		return record as unknown as Message;
-	} catch (error) {
-		console.error('Failed to create message:', error);
-		return null;
+	catch (error) {
+		console.error('Failed to update CMS content:', error)
+		return null
 	}
 }
 
 export async function getMessages(): Promise<Message[]> {
 	try {
-		const records = await db
-			.select()
-			.from(messages)
-			.orderBy(sql`${messages.created} DESC`)
-			.all();
-		return records as unknown as Message[];
-	} catch (error) {
-		console.error('Failed to fetch messages:', error);
-		return [];
+		const records = await db.select().from(messages).orderBy(desc(messages.created)).all()
+		return records.map(r => r as Message)
+	}
+	catch (error) {
+		console.error('Failed to fetch messages:', error)
+		return []
 	}
 }
 
-export async function markMessageRead(id: string): Promise<Message | null> {
+export async function createMessage(data: NewMessage): Promise<Message | null> {
 	try {
-		const [record] = await db
-			.update(messages)
-			.set({ is_read: true })
-			.where(eq(messages.id, id))
-			.returning();
-		return record as unknown as Message;
-	} catch (error) {
-		console.error('Failed to mark message as read:', error);
-		return null;
+		const [record] = await db.insert(messages).values(data).returning()
+		return (record as Message) || null
+	}
+	catch (error) {
+		console.error('Failed to create message:', error)
+		return null
+	}
+}
+
+export async function markMessageRead(id: string): Promise<boolean> {
+	try {
+		await db.update(messages).set({ is_read: true }).where(eq(messages.id, id))
+		return true
+	}
+	catch (error) {
+		console.error('Failed to mark message as read:', error)
+		return false
 	}
 }
 
 export async function deleteMessage(id: string): Promise<boolean> {
 	try {
-		await db.delete(messages).where(eq(messages.id, id));
-		return true;
-	} catch (error) {
-		console.error('Failed to delete message:', error);
-		return false;
+		await db.delete(messages).where(eq(messages.id, id))
+		return true
+	}
+	catch (error) {
+		console.error('Failed to delete message:', error)
+		return false
 	}
 }
 
-// Universities CRUD
 export async function getUniversities(): Promise<University[]> {
 	try {
 		const records = await db
@@ -859,57 +893,91 @@ export async function getUniversities(): Promise<University[]> {
 				intl_student_count: universities.intl_student_count,
 				budget_places: universities.budget_places,
 				program_count: universities.program_count,
+				image_mime_type: universities.image_mime_type,
 				created: universities.created,
 				updated: universities.updated,
-				image: sql<boolean>`CASE WHEN ${universities.image} IS NOT NULL THEN 1 ELSE 0 END`
+				image: sql<boolean>`CASE WHEN ${universities.image} IS NOT NULL THEN 1 ELSE 0 END`,
 			})
 			.from(universities)
-			.orderBy(asc(universities.name_en))
-			.all();
-		return records as unknown as University[];
-	} catch (error) {
-		console.error('Failed to fetch universities:', error);
-		return [];
+			.all()
+		return records.map(r => r as University)
+	}
+	catch (error) {
+		console.error('Failed to fetch universities:', error)
+		return []
 	}
 }
 
-export async function createUniversity(data: Partial<University>): Promise<{ id: string } | null> {
+export async function getUniversityById(id: string): Promise<University | null> {
+	try {
+		const record = await db
+			.select({
+				id: universities.id,
+				name_en: universities.name_en,
+				name_ru: universities.name_ru,
+				city_en: universities.city_en,
+				city_ru: universities.city_ru,
+				website: universities.website,
+				founded: universities.founded,
+				student_count: universities.student_count,
+				intl_student_count: universities.intl_student_count,
+				budget_places: universities.budget_places,
+				program_count: universities.program_count,
+				image_mime_type: universities.image_mime_type,
+				created: universities.created,
+				updated: universities.updated,
+				image: sql<boolean>`CASE WHEN ${universities.image} IS NOT NULL THEN 1 ELSE 0 END`,
+			})
+			.from(universities)
+			.where(eq(universities.id, id))
+			.get()
+		return (record as University) || null
+	}
+	catch (error) {
+		console.error('Failed to fetch university:', error)
+		return null
+	}
+}
+
+export async function createUniversity(data: University): Promise<{ id: string } | null> {
 	try {
 		const [record] = await db
 			.insert(universities)
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			.values(data as any)
-			.returning({ id: universities.id });
-		return record;
-	} catch (error) {
-		console.error('Failed to create university:', error);
-		return null;
+			.values(data)
+			.returning({ id: universities.id })
+		return record
+	}
+	catch (error) {
+		console.error('Failed to create university:', error)
+		return null
 	}
 }
 
 export async function updateUniversity(
 	id: string,
-	data: Partial<University>
+	data: Partial<University>,
 ): Promise<{ id: string } | null> {
 	try {
 		const [record] = await db
 			.update(universities)
 			.set({ ...data, updated: new Date().toISOString() })
 			.where(eq(universities.id, id))
-			.returning({ id: universities.id });
-		return record;
-	} catch (error) {
-		console.error('Failed to update university:', error);
-		return null;
+			.returning({ id: universities.id })
+		return record
+	}
+	catch (error) {
+		console.error('Failed to update university:', error)
+		return null
 	}
 }
 
 export async function deleteUniversity(id: string): Promise<boolean> {
 	try {
-		await db.delete(universities).where(eq(universities.id, id));
-		return true;
-	} catch (error) {
-		console.error('Failed to delete university:', error);
-		return false;
+		await db.delete(universities).where(eq(universities.id, id))
+		return true
+	}
+	catch (error) {
+		console.error('Failed to delete university:', error)
+		return false
 	}
 }

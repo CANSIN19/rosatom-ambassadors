@@ -1,18 +1,18 @@
-import { json } from '@sveltejs/kit';
-import { lucia } from '$lib/server/auth';
-import type { RequestHandler } from './$types';
+import type { RequestHandler } from './$types'
+import { lucia } from '$lib/server/auth'
+import { json } from '@sveltejs/kit'
 
 export const POST: RequestHandler = async ({ locals, cookies }) => {
 	if (!locals.session) {
-		return json({ success: false }, { status: 401 });
+		return json({ success: false }, { status: 401 })
 	}
 
-	await lucia.invalidateSession(locals.session.id);
-	const sessionCookie = lucia.createBlankSessionCookie();
+	await lucia.invalidateSession(locals.session.id)
+	const sessionCookie = lucia.createBlankSessionCookie()
 	cookies.set(sessionCookie.name, sessionCookie.value, {
 		path: '/',
-		...sessionCookie.attributes
-	});
+		...sessionCookie.attributes,
+	})
 
-	return json({ success: true });
-};
+	return json({ success: true })
+}

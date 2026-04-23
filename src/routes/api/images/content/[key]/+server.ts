@@ -1,34 +1,34 @@
-import { getCMSContent } from '$lib/server/data';
-import { error } from '@sveltejs/kit';
-import type { RequestHandler } from './$types';
+import type { RequestHandler } from './$types'
+import { getCMSContent } from '$lib/server/data'
+import { error } from '@sveltejs/kit'
 
 export const GET: RequestHandler = async ({ params, setHeaders, request }) => {
-	const { key } = params;
-	const ifNoneMatch = request.headers.get('if-none-match');
+	const { key } = params
+	const ifNoneMatch = request.headers.get('if-none-match')
 
 	if (!key) {
-		throw error(400, 'Invalid key');
+		throw error(400, 'Invalid key')
 	}
 
 	try {
-		const content = await getCMSContent(key);
+		const content = await getCMSContent(key)
 
 		if (!content || !content.image) {
 			// Return a 1x1 transparent PNG placeholder instead of 404
 			const transparentPng = Buffer.from(
 				'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-				'base64'
-			);
+				'base64',
+			)
 			setHeaders({
 				'Content-Type': 'image/png',
-				'Cache-Control': 'no-cache'
-			});
-			return new Response(transparentPng);
+				'Cache-Control': 'no-cache',
+			})
+			return new Response(transparentPng)
 		}
 
-		const etag = `"${content.updated}"`;
+		const etag = `"${content.updated}"`
 		if (ifNoneMatch === etag) {
-			return new Response(null, { status: 304 });
+			return new Response(null, { status: 304 })
 		}
 
 		setHeaders({
@@ -37,10 +37,11 @@ export const GET: RequestHandler = async ({ params, setHeaders, request }) => {
 			ETag: etag
 		});
 
-		return new Response(content.image as unknown as BodyInit);
-	} catch (e: unknown) {
-		if (e && typeof e === 'object' && 'status' in e) throw e;
-		console.error('Failed to serve content image:', e);
-		throw error(500, 'Internal server error');
+		return new Response(content.image as unknown as BodyInit)
 	}
-};
+	catch (e: unknown) {
+		if (e && typeof e === 'object' && 'status' in e) throw e
+		console.error('Failed to serve content image:', e)
+		throw error(500, 'Internal server error')
+	}
+}

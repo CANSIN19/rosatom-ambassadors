@@ -1,11 +1,19 @@
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function getImageUrl(type: string, id: string, image: any): string {
+import ambassadorPlaceholder from '$lib/assets/placeholders/ambassador.png'
+import eventPlaceholder from '$lib/assets/placeholders/event.png'
+import newsPlaceholder from '$lib/assets/placeholders/news.png'
+import universityPlaceholder from '$lib/assets/placeholders/university.png'
+
+const placeholders: Record<string, string> = {
+	events: eventPlaceholder,
+	news: newsPlaceholder,
+	universities: universityPlaceholder,
+	ambassadors: ambassadorPlaceholder,
+}
+
+export function getImageUrl(type: string, id: string, image: unknown): string {
 	if (!image) {
-		if (type === 'events') return '/images/placeholders/event.png';
-		if (type === 'news') return '/images/placeholders/news.png';
-		if (type === 'universities') return '/images/placeholders/university.png';
-		return '/images/placeholders/ambassador.png';
+		return placeholders[type] || placeholders.ambassadors
 	}
-	if (typeof image === 'string' && image.startsWith('http')) return image;
-	return `/api/images/${type}/${id}`;
+	if (typeof image === 'string' && image.startsWith('http')) return image
+	return `/api/images/${type}/${id}`
 }
